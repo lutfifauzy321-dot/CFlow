@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const MONTH_SHORT_LABELS = [
   "Jan",
@@ -38,6 +39,7 @@ export function MonthPicker() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { locale, t } = useLanguage();
   const [isPending, startTransition] = useTransition();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -80,7 +82,7 @@ export function MonthPicker() {
     };
   }, [open]);
 
-  const monthLabel = new Intl.DateTimeFormat("id-ID", {
+  const monthLabel = new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
   }).format(new Date(year, monthNumber - 1, 1));
@@ -217,14 +219,14 @@ export function MonthPicker() {
               onClick={() => updateMonth(thisMonthIso)}
               className="rounded-lg px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary-soft transition"
             >
-              Bulan Ini
+              {t.thisMonth}
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
               className="rounded-lg px-2.5 py-1 text-xs font-medium text-muted hover:bg-surface-alt transition"
             >
-              Tutup
+              {t.close}
             </button>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { PieChart as PieIcon } from "lucide-react";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { CategorySpending } from "@/services/dashboard.service";
 
 // Palette matching the screenshot's vibrant colorful donut: Purple, Coral, Amber, Cyan, Lavender
@@ -31,6 +32,7 @@ export function CategoryDonut({
   bulanLabel?: string;
 }) {
   const { formatMoney } = useCurrency();
+  const { t } = useLanguage();
   const [selectedType, setSelectedType] = useState<"keluar" | "masuk">("keluar");
   const activeCategories = selectedType === "keluar" ? categories : incomeCategories;
   const activeTotal = selectedType === "keluar" ? total : incomeTotal;
@@ -48,12 +50,12 @@ export function CategoryDonut({
           </span>
           <div>
             <h2 className="text-base sm:text-lg font-bold text-foreground font-sans">
-              {selectedType === "keluar" ? "Pengeluaran per Kategori" : "Pemasukan per Kategori"}
+              {selectedType === "keluar" ? t.expenseByCategory : t.incomeByCategory}
             </h2>
             <p className="text-xs text-muted">
               {selectedType === "keluar"
-                ? "Distribusi pengeluaranmu berdasarkan kategori"
-                : "Distribusi pemasukanmu berdasarkan kategori"}
+                ? t.expenseDistSubtitle
+                : t.incomeDistSubtitle}
               {bulanLabel ? ` (${bulanLabel})` : ""}
             </p>
           </div>
@@ -70,7 +72,7 @@ export function CategoryDonut({
                 : "text-muted hover:text-foreground"
             }`}
           >
-            Pengeluaran
+            {t.expense}
           </button>
           <button
             type="button"
@@ -81,7 +83,7 @@ export function CategoryDonut({
                 : "text-muted hover:text-foreground"
             }`}
           >
-            Pemasukan
+            {t.income}
           </button>
         </div>
       </div>

@@ -44,7 +44,9 @@ export default async function PengaturanPage({
 
   const rawTab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
   const initialTab =
-    rawTab === "security" || rawTab === "preferences" ? rawTab : "profile";
+    rawTab === "security" || rawTab === "preferences" || rawTab === "language"
+      ? rawTab
+      : "profile";
 
   return (
     <div className="mx-auto max-w-360">

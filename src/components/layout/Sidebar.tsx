@@ -16,6 +16,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { SidebarItem } from "@/components/layout/SidebarItem";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type SidebarProps = {
   isOpen: boolean;
@@ -23,35 +24,34 @@ type SidebarProps = {
   userCard: ReactNode;
 };
 
-const navigationGroups = [
-  {
-    label: "RUANG KERJA",
-    items: [
-      { href: "/dashboard", label: "Dasbor", icon: Home },
-      { href: "/ringkasan", label: "Ringkasan", icon: BarChart2 },
-      { href: "/transaksi", label: "Transaksi", icon: ArrowLeftRight },
-      { href: "/laporan", label: "Laporan", icon: ChartNoAxesCombined },
-    ],
-  },
-  {
-    label: "PERENCANAAN",
-    items: [
-      { href: "/anggaran", label: "Anggaran", icon: Target },
-      { href: "/target-tabungan", label: "Target tabungan", icon: Trophy },
-      { href: "/kategori", label: "Kategori", icon: Tag },
-    ],
-  },
-  {
-    label: "LAINNYA",
-    items: [
-      { href: "/pengaturan", label: "Pengaturan", icon: Settings },
-    ],
-  },
-];
-
 export function Sidebar({ isOpen, onClose, userCard }: SidebarProps) {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  const translatedGroups = [
+    {
+      label: t.groupWorkspace,
+      items: [
+        { href: "/dashboard", label: t.navDashboard, icon: Home },
+        { href: "/ringkasan", label: t.navSummary, icon: BarChart2 },
+        { href: "/transaksi", label: t.navTransactions, icon: ArrowLeftRight },
+        { href: "/laporan", label: t.navReports, icon: ChartNoAxesCombined },
+      ],
+    },
+    {
+      label: t.groupPlanning,
+      items: [
+        { href: "/anggaran", label: t.navBudget, icon: Target },
+        { href: "/target-tabungan", label: t.navSavings, icon: Trophy },
+        { href: "/kategori", label: t.navCategories, icon: Tag },
+      ],
+    },
+    {
+      label: t.groupOther,
+      items: [{ href: "/pengaturan", label: t.navSettings, icon: Settings }],
+    },
+  ];
 
   useEffect(() => {
     setPendingHref(null);
@@ -134,7 +134,7 @@ export function Sidebar({ isOpen, onClose, userCard }: SidebarProps) {
 
         {/* Navigation Menus */}
         <nav className="relative min-h-0 flex-1 space-y-4 overflow-y-auto pr-1" aria-label="Menu">
-          {navigationGroups.map((group) => (
+          {translatedGroups.map((group) => (
             <div key={group.label}>
               <p className="mb-2 px-3 text-[11px] font-semibold tracking-[0.14em] text-purple-200/60 uppercase">
                 {group.label}
@@ -165,10 +165,10 @@ export function Sidebar({ isOpen, onClose, userCard }: SidebarProps) {
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-2">
                   <p className="text-xs font-semibold leading-snug text-white transition-opacity group-hover:opacity-90">
-                    Kelola keuangan lebih cerdas bersama CFlow!
+                    {t.promoTitle}
                   </p>
                   <span className="inline-flex items-center gap-1 rounded-lg bg-white/20 group-hover:bg-white/30 px-2.5 py-1 text-[10px] font-semibold text-white transition-all shadow-xs">
-                    Pelajari lebih lanjut <ArrowRight size={11} />
+                    {t.promoCta} <ArrowRight size={11} />
                   </span>
                 </div>
                 {/* Decorative plant in pot illustration matching screenshot */}

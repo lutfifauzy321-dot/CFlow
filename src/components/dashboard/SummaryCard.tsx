@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, ChevronRight, Target, Wallet } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Money } from "@/components/ui/Money";
 
 type Tone = "balance" | "income" | "expense" | "budget";
@@ -44,6 +47,7 @@ const toneConfig = {
 } as const;
 
 export function SummaryCard({ title, value, change, tone, href }: SummaryCardProps) {
+  const { t } = useLanguage();
   const config = toneConfig[tone];
   const Icon = config.icon;
   const linkHref = href ?? config.href;
@@ -82,7 +86,7 @@ export function SummaryCard({ title, value, change, tone, href }: SummaryCardPro
         {/* Trend Indicator */}
         <div className="mt-2 flex items-center gap-1.5 text-[11px] sm:text-xs">
           {change === null ? (
-            <span className="text-muted">Belum ada pembanding bulan lalu</span>
+            <span className="text-muted">{t.noLastMonthComparison}</span>
           ) : (
             <>
               <span
@@ -92,7 +96,7 @@ export function SummaryCard({ title, value, change, tone, href }: SummaryCardPro
               >
                 {change >= 0 ? "↑" : "↓"} {Math.abs(change)}%
               </span>
-              <span className="text-muted">dari bulan lalu</span>
+              <span className="text-muted">{t.fromLastMonth}</span>
             </>
           )}
         </div>

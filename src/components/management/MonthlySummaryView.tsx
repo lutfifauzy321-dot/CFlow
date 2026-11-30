@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { Category, Transaction } from "@/types";
 import { TransactionBadge } from "@/components/transaksi/TransactionBadge";
 
@@ -38,6 +39,7 @@ export function MonthlySummaryView({
   categories,
 }: MonthlySummaryViewProps) {
   const { formatMoney } = useCurrency();
+  const { t, locale } = useLanguage();
   const [filterType, setFilterType] = useState<"all" | "keluar" | "masuk">("keluar");
   const [breakdownType, setBreakdownType] = useState<"keluar" | "masuk">("keluar");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -46,7 +48,7 @@ export function MonthlySummaryView({
   const [previewBukti, setPreviewBukti] = useState<{ url: string; keterangan: string } | null>(null);
 
   const [year, monthNumber] = bulan.split("-").map(Number);
-  const bulanLabel = new Intl.DateTimeFormat("id-ID", {
+  const bulanLabel = new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
   }).format(new Date(year, monthNumber - 1, 1));
@@ -117,13 +119,13 @@ export function MonthlySummaryView({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Ringkasan Keuangan Bulanan
+            {t.summaryEyebrow}
           </span>
           <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Rincian Arus Uang {bulanLabel}
+            {t.summaryTitlePrefix} {bulanLabel}
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-muted">
-            Tinjauan lengkap seluruh pemasukan dan pengeluaran pada bulan terpilih.
+            {t.summarySubtitle}
           </p>
         </div>
 
@@ -134,14 +136,14 @@ export function MonthlySummaryView({
             className="flex h-10.5 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-xs sm:text-sm font-semibold text-foreground-soft hover:bg-surface-alt transition shadow-xs"
           >
             <Download size={16} />
-            <span>Cetak / Ekspor</span>
+            <span>{t.printExport}</span>
           </button>
           <Link
             href="/transaksi"
             className="flex h-10.5 items-center gap-2 rounded-xl bg-primary px-4 text-xs sm:text-sm font-semibold text-white hover:bg-primary-hover transition shadow-sm active:scale-95"
           >
             <Plus size={16} strokeWidth={2.4} />
-            <span>Tambah Catatan</span>
+            <span>{t.addRecord}</span>
           </Link>
         </div>
       </div>
@@ -154,13 +156,13 @@ export function MonthlySummaryView({
             <span className="grid size-10 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-900/50">
               <ArrowDown size={19} strokeWidth={2.2} />
             </span>
-            <p className="text-xs font-medium text-muted">Total Pemasukan</p>
+            <p className="text-xs font-medium text-muted">{t.totalIncome}</p>
           </div>
           <p className="mt-4 text-xl sm:text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums">
             {formatMoney(totalPemasukan)}
           </p>
           <p className="mt-1 text-[11px] text-muted">
-            {incomeTransactions.length} kali pemasukan tercatat
+            {incomeTransactions.length} {t.transactionsCountSuffix}
           </p>
         </div>
 
@@ -170,13 +172,13 @@ export function MonthlySummaryView({
             <span className="grid size-10 place-items-center rounded-2xl bg-rose-50 text-rose-500 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-100 dark:border-rose-900/50">
               <ArrowUpRight size={19} strokeWidth={2.2} />
             </span>
-            <p className="text-xs font-medium text-muted">Total Pengeluaran</p>
+            <p className="text-xs font-medium text-muted">{t.totalExpense}</p>
           </div>
           <p className="mt-4 text-xl sm:text-2xl font-bold tracking-tight text-rose-500 dark:text-rose-400 tabular-nums">
             {formatMoney(totalPengeluaran)}
           </p>
           <p className="mt-1 text-[11px] text-muted">
-            {expenseTransactions.length} kali pengeluaran tercatat
+            {expenseTransactions.length} {t.transactionsCountSuffix}
           </p>
         </div>
 
@@ -186,7 +188,7 @@ export function MonthlySummaryView({
             <span className="grid size-10 place-items-center rounded-2xl bg-violet-50 text-violet-600 border border-violet-100 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/40">
               <Wallet size={19} strokeWidth={2.2} />
             </span>
-            <p className="text-xs font-medium text-muted">Sisa Arus Uang Bulan Ini</p>
+            <p className="text-xs font-medium text-muted">{t.netMoneyFlow}</p>
           </div>
           <p
             className={`mt-4 text-xl sm:text-2xl font-bold tracking-tight tabular-nums ${
@@ -196,7 +198,7 @@ export function MonthlySummaryView({
             {formatMoney(netSavings)}
           </p>
           <p className="mt-1 text-[11px] text-muted">
-            {netSavings >= 0 ? "Surplus / Sisa tabungan" : "Defisit pengeluaran"}
+            {netSavings >= 0 ? t.surplusLabel : t.deficitLabel}
           </p>
         </div>
 
@@ -206,7 +208,7 @@ export function MonthlySummaryView({
             <span className="grid size-10 place-items-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-100 dark:border-amber-900/50">
               <Receipt size={19} strokeWidth={2.2} />
             </span>
-            <p className="text-xs font-medium text-muted">Pengeluaran Terbesar</p>
+            <p className="text-xs font-medium text-muted">{t.largestExpense}</p>
           </div>
           <p className="mt-4 text-lg sm:text-xl font-bold tracking-tight text-foreground truncate">
             {biggestExpense ? formatMoney(biggestExpense.nominal) : "Rp 0"}
@@ -227,11 +229,11 @@ export function MonthlySummaryView({
             <div>
               <h2 className="text-base sm:text-lg font-bold text-foreground">
                 {breakdownType === "keluar"
-                  ? "Distribusi Kategori Pengeluaran"
-                  : "Distribusi Kategori Pemasukan"}
+                  ? t.expenseDistTitle
+                  : t.incomeDistTitle}
               </h2>
               <p className="text-xs text-muted">
-                Persentase dan total pemakaian per pos keuangan ({categoryBreakdown.length} Pos Aktif)
+                {breakdownType === "keluar" ? t.expenseDistSubtitle : t.incomeDistSubtitle}
               </p>
             </div>
           </div>
@@ -246,7 +248,7 @@ export function MonthlySummaryView({
                   : "text-muted hover:text-foreground"
               }`}
             >
-              Pengeluaran
+              {t.expense}
             </button>
             <button
               type="button"
@@ -257,7 +259,7 @@ export function MonthlySummaryView({
                   : "text-muted hover:text-foreground"
               }`}
             >
-              Pemasukan
+              {t.income}
             </button>
           </div>
         </div>
@@ -310,10 +312,10 @@ export function MonthlySummaryView({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-base sm:text-lg font-bold text-foreground">
-              Rincian Transaksi Lengkap
+              {t.fullTransactionList}
             </h2>
             <p className="text-xs text-muted">
-              Semua catatan arus uang untuk bulan {bulanLabel}
+              {t.allRecordsForMonth} {bulanLabel}
             </p>
           </div>
 
@@ -330,7 +332,7 @@ export function MonthlySummaryView({
                     : "text-muted hover:text-foreground"
                 }`}
               >
-                Pengeluaran
+                {t.expense}
               </button>
               <button
                 type="button"
@@ -341,7 +343,7 @@ export function MonthlySummaryView({
                     : "text-muted hover:text-foreground"
                 }`}
               >
-                Pemasukan
+                {t.income}
               </button>
               <button
                 type="button"
@@ -352,7 +354,7 @@ export function MonthlySummaryView({
                     : "text-muted hover:text-foreground"
                 }`}
               >
-                Semua
+                {t.all}
               </button>
             </div>
 
@@ -362,10 +364,10 @@ export function MonthlySummaryView({
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="h-9 rounded-xl border border-border bg-surface px-3 text-xs text-foreground outline-none focus:border-primary"
             >
-              <option value="all">Semua Kategori</option>
+              <option value="all">{t.allCategories}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.nama} ({c.tipe})
+                  {c.nama} ({c.tipe === "masuk" ? t.income : t.expense})
                 </option>
               ))}
             </select>
@@ -376,10 +378,10 @@ export function MonthlySummaryView({
               onChange={(e) => setSortBy(e.target.value as "date_desc" | "date_asc" | "amount_desc" | "amount_asc")}
               className="h-9 rounded-xl border border-border bg-surface px-3 text-xs text-foreground outline-none focus:border-primary"
             >
-              <option value="date_desc">Tanggal: Terbaru</option>
-              <option value="date_asc">Tanggal: Terlama</option>
-              <option value="amount_desc">Nominal: Terbesar</option>
-              <option value="amount_asc">Nominal: Terkecil</option>
+              <option value="date_desc">{t.sortDateNewest}</option>
+              <option value="date_asc">{t.sortDateOldest}</option>
+              <option value="amount_desc">{t.sortAmountHighest}</option>
+              <option value="amount_asc">{t.sortAmountLowest}</option>
             </select>
           </div>
         </div>
@@ -394,7 +396,7 @@ export function MonthlySummaryView({
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari dalam rincian bulan ini..."
+            placeholder={t.searchInMonthPlaceholder}
             className="h-10 w-full rounded-xl border border-border bg-surface pl-10 pr-4 text-xs text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
@@ -404,12 +406,12 @@ export function MonthlySummaryView({
           <table className="w-full min-w-160 border-collapse text-left">
             <thead>
               <tr className="border-b border-border bg-surface-alt/70 text-[11px] font-semibold uppercase tracking-wider text-muted">
-                <th className="px-4 py-3">Tanggal</th>
-                <th className="px-4 py-3">Keterangan</th>
-                <th className="px-4 py-3">Kategori</th>
-                <th className="px-4 py-3">Jenis</th>
-                <th className="px-4 py-3">Bukti</th>
-                <th className="px-4 py-3 text-right">Nominal</th>
+                <th className="px-4 py-3">{t.colDate}</th>
+                <th className="px-4 py-3">{t.colDescription}</th>
+                <th className="px-4 py-3">{t.colCategory}</th>
+                <th className="px-4 py-3">{t.colType}</th>
+                <th className="px-4 py-3">{t.colReceipt}</th>
+                <th className="px-4 py-3 text-right">{t.colAmount}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

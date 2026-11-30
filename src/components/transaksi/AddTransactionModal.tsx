@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Pencil, Plus, X } from "lucide-react";
 import type { Category, Transaction } from "@/types";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { TransactionForm } from "@/components/transaksi/TransactionForm";
 import { saveTransactionAction } from "@/actions/transaction";
 import type { TransactionInput } from "@/lib/validations/transaction";
@@ -22,6 +23,7 @@ export function AddTransactionModal({
   onClose,
   onSaved,
 }: AddTransactionModalProps) {
+  const { t } = useLanguage();
   useEffect(() => {
     if (!isOpen) return;
     function handleKeyDown(event: KeyboardEvent) {
@@ -61,16 +63,16 @@ export function AddTransactionModal({
                 id="transaction-modal-title"
                 className="text-lg font-semibold text-foreground"
               >
-                {transaction ? "Ubah transaksi" : "Tambah transaksi"}
+                {transaction ? t.editTransaction : t.addTransaction}
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Lengkapi detail transaksi di bawah ini.
+                {t.txModalSubtitle}
               </p>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Tutup"
+            aria-label={t.close}
             onClick={onClose}
             className="grid size-11 place-items-center rounded-lg text-muted transition hover:bg-surface-alt hover:text-foreground"
           >

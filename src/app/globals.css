@@ -243,3 +243,20 @@ select option {
   background-color: #191038;
   color: #f8fafc;
 }
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 3.2s ease-in-out infinite;
+}
+
+.animate-float-slow-delay {
+  animation: float-slow 3.6s ease-in-out 0.8s infinite;
+}

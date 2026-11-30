@@ -4,6 +4,7 @@ import { useState, useTransition, useRef } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ImagePlus, Trash2 } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { DatePicker } from "@/components/ui/DatePicker";
 import type { Category, Transaction } from "@/types";
 import {
@@ -23,6 +24,13 @@ type TransactionFormProps = {
 const fieldClassName =
   "mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:bg-surface-alt";
 
+const QUICK_NOMINAL_STEPS = [
+  { amount: 1_000, label: "+1.000" },
+  { amount: 10_000, label: "+10.000" },
+  { amount: 100_000, label: "+100.000" },
+  { amount: 1_000_000, label: "+1.000.000" },
+] as const;
+
 export function TransactionForm({
   categories,
   transaction,
@@ -30,6 +38,7 @@ export function TransactionForm({
   onCancel,
   onSuccess,
 }: TransactionFormProps) {
+  const { t } = useLanguage();
   const [serverError, setServerError] = useState<string>();
   const [isPending, startTransition] = useTransition();
   const [buktiPreview, setBuktiPreview] = useState<string | null>(
@@ -60,9 +69,26 @@ export function TransactionForm({
   });
 
   const selectedType = form.watch("tipe");
+  const currentNominal = form.watch("nominal");
+  const safeNominal =
+    typeof currentNominal === "number" && Number.isFinite(currentNominal) && currentNominal > 0
+      ? currentNominal
+      : 0;
   const availableCategories = categories.filter(
     (category) => category.tipe === selectedType,
   );
+
+  function addQuickNominal(delta: number) {
+    const next = Math.min(Number.MAX_SAFE_INTEGER, safeNominal + delta);
+    form.setValue("nominal", next, { shouldValidate: true, shouldDirty: true });
+  }
+
+  function resetNominal() {
+    form.setValue("nominal", undefined as unknown as number, {
+      shouldValidate: false,
+      shouldDirty: true,
+    });
+  }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -131,11 +157,11 @@ export function TransactionForm({
   return (
     <form onSubmit={form.handleSubmit(submit)} className="space-y-4">
       <label className="block text-sm font-medium text-foreground-soft">
-        Keterangan
+        {t.colDescription}
         <input
           {...form.register("keterangan")}
           className={fieldClassName}
-          placeholder="Contoh: Belanja bulanan / Gaji"
+          placeholder={t.txDescriptionPlaceholder}
           maxLength={160}
         />
         {form.formState.errors.keterangan && (
@@ -147,25 +173,25 @@ export function TransactionForm({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium text-foreground-soft">
-          Jenis Transaksi
+          {t.txTypeLabel}
           <select
             {...form.register("tipe", {
               onChange: () => form.setValue("category_id", "", { shouldValidate: true }),
             })}
             className={fieldClassName}
           >
-            <option value="keluar">Pengeluaran (Keluar)</option>
-            <option value="masuk">Pemasukan (Masuk)</option>
+            <option value="keluar">{t.txExpenseOption}</option>
+            <option value="masuk">{t.txIncomeOption}</option>
           </select>
         </label>
         <label className="block text-sm font-medium text-foreground-soft">
-          Kategori
+          {t.colCategory}
           <select
             {...form.register("category_id")}
             className={fieldClassName}
             disabled={availableCategories.length === 0}
           >
-            <option value="">Pilih kategori</option>
+            <option value="">{t.selectCategory}</option>
             {availableCategories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.nama}
@@ -179,7 +205,7 @@ export function TransactionForm({
           )}
           {categories.length > 0 && availableCategories.length === 0 && (
             <span className="mt-1 block text-xs text-danger">
-              Belum ada kategori untuk jenis ini.
+              {t.noCategoryForType}
             </span>
           )}
         </label>
@@ -187,7 +213,7 @@ export function TransactionForm({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="block text-sm font-medium text-foreground-soft">
-          <span>Tanggal</span>
+          <span>{t.colDate}</span>
           <DatePicker
             value={form.watch("tanggal")}
             onChange={(val) => form.setValue("tanggal", val, { shouldValidate: true })}
@@ -198,15 +224,35 @@ export function TransactionForm({
             </span>
           )}
         </div>
-        <label className="block text-sm font-medium text-foreground-soft">
-          Nominal (Rp)
+        <div className="block text-sm font-medium text-foreground-soft">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="transaction-nominal-input">{t.nominalRp}</label>
+            {safeNominal > 0 && (
+              <span className="text-xs font-semibold tabular-nums text-primary">
+                Rp {safeNominal.toLocaleString("id-ID")}
+              </span>
+            )}
+          </div>
           <input
-            {...form.register("nominal", { valueAsNumber: true })}
-            type="number"
-            min="1"
-            step="1"
+            id="transaction-nominal-input"
+            type="text"
             inputMode="numeric"
-            className={fieldClassName}
+            value={safeNominal > 0 ? safeNominal.toLocaleString("id-ID") : ""}
+            onChange={(e) => {
+              const digits = e.target.value.replace(/\D/g, "");
+              if (!digits) {
+                resetNominal();
+                return;
+              }
+              const parsed = Number(digits);
+              if (Number.isSafeInteger(parsed)) {
+                form.setValue("nominal", parsed, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+              }
+            }}
+            className={`${fieldClassName} tabular-nums font-medium`}
             placeholder="0"
           />
           {form.formState.errors.nominal && (
@@ -214,13 +260,39 @@ export function TransactionForm({
               {form.formState.errors.nominal.message}
             </span>
           )}
-        </label>
+        </div>
+      </div>
+
+      {/* Quick-Add Nominal Buttons */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-[11px] font-medium text-muted">
+          {t.quickAdd}
+        </span>
+        {QUICK_NOMINAL_STEPS.map((item) => (
+          <button
+            key={item.amount}
+            type="button"
+            onClick={() => addQuickNominal(item.amount)}
+            className="rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1 text-xs font-semibold tabular-nums text-foreground-soft transition hover:border-primary/50 hover:bg-primary-soft hover:text-primary active:scale-95"
+          >
+            {item.label}
+          </button>
+        ))}
+        {safeNominal > 0 && (
+          <button
+            type="button"
+            onClick={resetNominal}
+            className="ml-auto rounded-lg px-2 py-1 text-[11px] font-semibold text-muted transition hover:bg-danger-soft hover:text-danger"
+          >
+            {t.reset}
+          </button>
+        )}
       </div>
 
       {/* Bukti Transaksi (Struk / Nota / Transfer) Upload Section */}
       <div className="space-y-1.5 pt-1">
         <span className="block text-sm font-medium text-foreground-soft">
-          Bukti Transaksi (Struk / Nota / Bukti Transfer)
+          {t.txReceiptLabel}
         </span>
 
         {buktiPreview ? (
@@ -230,23 +302,23 @@ export function TransactionForm({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={buktiPreview}
-                  alt="Bukti transaksi"
+                  alt={t.txReceiptAttached}
                   className="size-full object-cover"
                 />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-foreground">
-                  Bukti terlampir
+                  {t.txReceiptAttached}
                 </p>
                 <p className="text-[11px] text-muted">
-                  Gambar siap disimpan bersama transaksi ini.
+                  {t.txReceiptReady}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleRemoveBukti}
                 className="grid size-9 place-items-center rounded-xl bg-danger-soft text-danger hover:bg-danger/20 transition"
-                title="Hapus bukti"
+                title={t.deleteLabel}
               >
                 <Trash2 size={16} />
               </button>
@@ -261,10 +333,10 @@ export function TransactionForm({
               <ImagePlus size={18} />
             </span>
             <p className="text-xs font-medium text-foreground-soft">
-              Klik untuk unggah foto struk / nota
+              {t.txReceiptUploadPrompt}
             </p>
             <p className="text-[11px] text-muted">
-              Format JPG, PNG, atau WebP
+              {t.txReceiptFormats}
             </p>
           </div>
         )}
@@ -293,14 +365,14 @@ export function TransactionForm({
           onClick={onCancel}
           className="h-11 rounded-xl px-4 text-sm font-medium text-muted hover:bg-surface-alt transition"
         >
-          Batal
+          {t.cancel}
         </button>
         <button
           type="submit"
           disabled={isPending || categories.length === 0}
           className="h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isPending ? "Menyimpan..." : transaction ? "Simpan perubahan" : "Simpan transaksi"}
+          {isPending ? t.saving : transaction ? t.saveChanges : t.saveTransaction}
         </button>
       </div>
     </form>

@@ -8,6 +8,10 @@ import {
   CURRENCY_COOKIE_NAME,
   isValidCurrency,
 } from "@/lib/utils/currency";
+import {
+  isValidLanguage,
+  LANGUAGE_COOKIE_NAME,
+} from "@/lib/i18n/translations";
 
 export type ActionResult = {
   success: boolean;
@@ -161,5 +165,27 @@ export async function updateCurrencyAction(
     return { success: true, message: `Mata uang diubah ke ${currency}.` };
   } catch {
     return { success: false, error: "Gagal menyimpan preferensi mata uang." };
+  }
+}
+
+export async function updateLanguageAction(
+  language: string,
+): Promise<ActionResult> {
+  if (!isValidLanguage(language)) {
+    return { success: false, error: "Bahasa tidak didukung." };
+  }
+
+  try {
+    const cookieStore = await cookies();
+    cookieStore.set(LANGUAGE_COOKIE_NAME, language, {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+    });
+
+    revalidatePath("/", "layout");
+    return { success: true };
+  } catch {
+    return { success: false, error: "Gagal menyimpan preferensi bahasa." };
   }
 }

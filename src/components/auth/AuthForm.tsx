@@ -25,6 +25,7 @@ import {
 import { loginAction, registerAction } from "@/actions/auth";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { CURRENCIES, FOREIGN_CURRENCIES } from "@/lib/utils/currency";
 
 type AuthFormProps = {
@@ -40,6 +41,7 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
   const isRegister = mode === "register";
   const { resolvedTheme, setTheme } = useTheme();
   const { ratesPayload, isRefreshing, refreshRates } = useCurrency();
+  const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -142,17 +144,17 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
         <div className="relative z-10 my-auto hidden max-w-xl py-2 lg:block">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/14 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-purple-100 border border-white/20">
             <Zap size={13} className="text-amber-300" />
-            KELOLA FINANSIAL LEBIH RINGAN
+            {t.authHeroBadge}
           </div>
 
           <h1 className="mt-2.5 text-3xl xl:text-[36px] font-extrabold leading-[1.15] tracking-tight text-white font-sans">
-            Kendalikan pengeluaranmu,
+            {t.authHeroTitleLine1}
             <br />
-            amankan akhir bulanmu.
+            {t.authHeroTitleLine2}
           </h1>
 
           <p className="mt-2 text-xs xl:text-sm leading-relaxed text-purple-200/85 max-w-lg">
-            Tak ada lagi cerita saldo habis tanpa jejak sebelum waktunya. CFlow membantumu melacak setiap transaksi dalam hitungan detik, membatasi pos boros, dan menyisihkan tabungan secara konsisten.
+            {t.authHeroDesc}
           </p>
 
           {/* Refined Live Exchange Rates Card (IDR) — compact 3-col layout so nothing ever clips */}
@@ -165,7 +167,7 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
                 <div>
                   <div className="flex items-center gap-2">
                     <p className="text-xs font-bold text-white leading-none">
-                      Kurs Mata Uang Live (IDR)
+                      {t.authLiveRatesTitle}
                     </p>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
                       <span
@@ -186,12 +188,12 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
                 type="button"
                 onClick={() => refreshRates()}
                 disabled={isRefreshing}
-                title="Perbarui kurs live"
-                aria-label="Perbarui kurs live"
+                title={t.refreshLabel}
+                aria-label={t.refreshLabel}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-purple-100 transition hover:bg-white/20 disabled:opacity-50"
               >
                 <RefreshCw size={11} className={isRefreshing ? "animate-spin" : ""} />
-                <span>Perbarui</span>
+                <span>{t.refreshLabel}</span>
               </button>
             </div>
 
@@ -273,22 +275,22 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
         <div className="relative z-10 hidden border-t border-white/15 pt-3.5 lg:flex items-center justify-between text-xs text-purple-100/85">
           <span className="flex items-center gap-1.5">
             <CheckCircle2 size={14} className="text-emerald-400" />
-            Pencatatan instan & rapi
+            {t.authFeature1}
           </span>
           <span className="flex items-center gap-1.5">
             <CheckCircle2 size={14} className="text-emerald-400" />
-            Grafik arus uang otomatis
+            {t.authFeature2}
           </span>
           <span className="flex items-center gap-1.5">
             <CheckCircle2 size={14} className="text-emerald-400" />
-            Privasi data terlindungi
+            {t.authFeature3}
           </span>
         </div>
 
         {/* Mobile-only compact caption */}
         <div className="relative z-10 mt-4 flex items-center gap-2 text-xs text-purple-100 lg:hidden">
           <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-          <span>Kelola arus uangmu dengan lebih cerdas dan terarah.</span>
+          <span>{t.authMobileCaption}</span>
         </div>
       </section>
 
@@ -299,19 +301,19 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
           <button
             type="button"
             onClick={() => setTheme(isDark ? "light" : "dark")}
-            aria-label={isDark ? "Beralih ke mode terang" : "Beralih ke mode gelap"}
-            title={isDark ? "Mode Terang" : "Mode Gelap"}
+            aria-label={isDark ? t.lightModeLabel : t.darkModeLabel}
+            title={isDark ? t.lightModeLabel : t.darkModeLabel}
             className="inline-flex items-center gap-2 rounded-full border border-purple-200/80 dark:border-purple-400/25 bg-white/80 dark:bg-[#191038]/85 px-3.5 py-2 text-xs font-semibold text-foreground shadow-sm transition hover:border-primary active:scale-95"
           >
             {isDark ? (
               <>
                 <Sun size={15} className="text-amber-400" />
-                <span>Mode Terang</span>
+                <span>{t.lightModeLabel}</span>
               </>
             ) : (
               <>
                 <Moon size={15} className="text-primary" />
-                <span>Mode Gelap</span>
+                <span>{t.darkModeLabel}</span>
               </>
             )}
           </button>
@@ -322,17 +324,15 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
           <div className="mb-6">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
               <Sparkles size={13} />
-              {isRegister ? "Registrasi Akun Baru" : "Selamat Datang Kembali"}
+              {isRegister ? t.authRegisterBadge : t.authLoginBadge}
             </span>
 
             <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground font-sans">
-              {isRegister ? "Mulai akun CFlow" : "Masuk ke akunmu"}
+              {isRegister ? t.authRegisterTitle : t.authLoginTitle}
             </h2>
 
             <p className="mt-1 text-xs sm:text-sm text-muted leading-relaxed">
-              {isRegister
-                ? "Daftar gratis dan mulai kelola arus uangmu secara terstruktur."
-                : "Lanjutkan memantau dan mengatur tujuan finansialmu."}
+              {isRegister ? t.authRegisterSubtitle : t.authLoginSubtitle}
             </p>
           </div>
 
@@ -342,7 +342,7 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
             {/* Email Field */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-foreground-soft mb-1.5">
-                Alamat Email
+                {t.emailAddressLabel}
               </label>
               <div className="relative flex items-center">
                 <Mail
@@ -364,7 +364,7 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
             {/* Password Field */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-foreground-soft mb-1.5">
-                Kata Sandi
+                {t.authPasswordLabel}
               </label>
               <div className="relative flex items-center">
                 <LockKeyhole
@@ -377,13 +377,13 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
                   type={showPassword ? "text" : "password"}
                   name="password"
                   autoComplete={isRegister ? "new-password" : "current-password"}
-                  placeholder={isRegister ? "Minimal 8 karakter" : "Masukkan kata sandi"}
+                  placeholder={isRegister ? t.authPasswordPlaceholderRegister : t.authPasswordPlaceholderLogin}
                   minLength={isRegister ? 8 : undefined}
                   required
                 />
                 <button
                   type="button"
-                  aria-label={showPassword ? "Sembunyikan sandi" : "Tampilkan sandi"}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 text-muted hover:text-foreground transition-colors"
                 >
@@ -396,7 +396,7 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
             {isRegister && (
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-foreground-soft mb-1.5">
-                  Konfirmasi Kata Sandi
+                  {t.authConfirmPasswordLabel}
                 </label>
                 <div className="relative flex items-center">
                   <LockKeyhole
@@ -409,13 +409,13 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
                     type={showConfirmPassword ? "text" : "password"}
                     name="confirmPassword"
                     autoComplete="new-password"
-                    placeholder="Ulangi kata sandi"
+                    placeholder={t.authConfirmPasswordPlaceholder}
                     minLength={8}
                     required
                   />
                   <button
                     type="button"
-                    aria-label={showConfirmPassword ? "Sembunyikan sandi" : "Tampilkan sandi"}
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     className="absolute right-3.5 text-muted hover:text-foreground transition-colors"
                   >
@@ -455,7 +455,7 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
                 <LoaderCircle size={18} className="animate-spin" />
               ) : (
                 <>
-                  <span>{isRegister ? "Daftar Akun Baru" : "Masuk ke Akun"}</span>
+                  <span>{isRegister ? t.authRegisterButton : t.authLoginButton}</span>
                   <ArrowRight size={17} strokeWidth={2.4} />
                 </>
               )}
@@ -465,12 +465,12 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
           {/* Switch Link: Login <-> Register */}
           <div className="mt-5 border-t border-border/80 pt-4 text-center">
             <p className="text-xs sm:text-sm text-muted">
-              {isRegister ? "Sudah memiliki akun?" : "Belum memiliki akun?"}{" "}
+              {isRegister ? t.authHasAccount : t.authNoAccount}{" "}
               <Link
                 href={isRegister ? "/login" : "/register"}
                 className="font-bold text-primary hover:text-primary-strong transition-colors"
               >
-                {isRegister ? "Masuk sekarang" : "Daftar gratis"}
+                {isRegister ? t.authLoginNow : t.authRegisterFree}
               </Link>
             </p>
           </div>
@@ -478,7 +478,7 @@ export function AuthForm({ mode, nextPath, initialError }: AuthFormProps) {
           {/* Security & Encryption Footer Badge */}
           <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-muted">
             <ShieldCheck size={14} className="text-emerald-500 shrink-0" />
-            <span>Data terlindungi dengan enkripsi aman Supabase Auth</span>
+            <span>{t.authSecurityFooter}</span>
           </div>
         </div>
       </section>

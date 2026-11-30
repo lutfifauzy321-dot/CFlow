@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { BarChart2, Download } from "lucide-react";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { CashFlowPoint } from "@/services/dashboard.service";
 
 type Period = "7H" | "30H" | "3B" | "1T";
@@ -51,8 +52,8 @@ function dateRange(bulan: string, period: Period) {
   };
 }
 
-function shortDate(value: string) {
-  return new Intl.DateTimeFormat("id-ID", {
+function shortDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     timeZone: "UTC",
@@ -79,6 +80,7 @@ export function CashFlowChart({
   bulan: string;
 }) {
   const { formatMoney } = useCurrency();
+  const { t, locale } = useLanguage();
   const [period, setPeriod] = useState<Period>("30H");
   const [flowFilter, setFlowFilter] = useState<FlowFilter>("all");
   const range = dateRange(bulan, period);
@@ -108,10 +110,10 @@ export function CashFlowChart({
           </span>
           <div>
             <h2 className="text-base sm:text-lg font-bold text-foreground font-sans">
-              Arus Uang
+              {t.moneyFlow}
             </h2>
             <p className="text-xs text-muted">
-              Perbandingan pemasukan dan pengeluaran dalam satu periode
+              {t.moneyFlowSubtitle}
             </p>
           </div>
         </div>
@@ -134,7 +136,7 @@ export function CashFlowChart({
                     : "text-muted hover:text-foreground"
                 }`}
               >
-                {item.label}
+                {item.key === "all" ? t.all : item.key === "masuk" ? t.income : t.expense}
               </button>
             ))}
           </div>
@@ -173,13 +175,13 @@ export function CashFlowChart({
         {showIncome && (
           <div className="flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-[#6366f1]" />
-            <span className="font-medium text-foreground-soft">Pemasukan</span>
+            <span className="font-medium text-foreground-soft">{t.income}</span>
           </div>
         )}
         {showExpense && (
           <div className="flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-[#f43f5e]" />
-            <span className="font-medium text-foreground-soft">Pengeluaran</span>
+            <span className="font-medium text-foreground-soft">{t.expense}</span>
           </div>
         )}
       </div>
@@ -188,7 +190,7 @@ export function CashFlowChart({
       <div className="mt-6 h-64 sm:h-72 w-full">
         {!hasActivity ? (
           <div className="grid h-full place-items-center text-xs sm:text-sm text-muted">
-            Belum ada aktivitas arus uang pada periode ini.
+            {t.noMoneyFlowActivity}
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -218,7 +220,7 @@ export function CashFlowChart({
 
               <XAxis
                 dataKey="tanggal"
-                tickFormatter={shortDate}
+                tickFormatter={(val) => shortDate(String(val), locale)}
                 tickLine={false}
                 axisLine={false}
                 stroke="var(--color-muted)"
@@ -245,13 +247,13 @@ export function CashFlowChart({
                   return (
                     <div className="rounded-2xl border border-border/80 bg-surface p-3.5 shadow-xl font-sans">
                       <p className="text-xs font-semibold text-foreground mb-2">
-                        {shortDate(String(label))}
+                        {shortDate(String(label), locale)}
                       </p>
                       <div className="space-y-1.5 text-xs">
                         {showIncome && (
                           <div className="flex items-center gap-2">
                             <span className="size-2 rounded-full bg-[#6366f1]" />
-                            <span className="text-muted">Pemasukan:</span>
+                            <span className="text-muted">{t.income}:</span>
                             <span className="font-semibold text-foreground">
                               {formatMoney(pemasukan)}
                             </span>
@@ -260,7 +262,7 @@ export function CashFlowChart({
                         {showExpense && (
                           <div className="flex items-center gap-2">
                             <span className="size-2 rounded-full bg-[#f43f5e]" />
-                            <span className="text-muted">Pengeluaran:</span>
+                            <span className="text-muted">{t.expense}:</span>
                             <span className="font-semibold text-foreground">
                               {formatMoney(pengeluaran)}
                             </span>

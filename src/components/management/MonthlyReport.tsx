@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
 import { Download } from "lucide-react";
 import { SummaryCard } from "@/components/dashboard/SummaryCard";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type ReportSummary = {
   total_saldo: number;
@@ -68,11 +69,12 @@ export function MonthlyReport({
   categories,
 }: MonthlyReportProps) {
   const { formatMoney } = useCurrency();
+  const { t, locale } = useLanguage();
   const [flowFilter, setFlowFilter] = useState<"all" | "masuk" | "keluar">("all");
   const [categoryType, setCategoryType] = useState<"keluar" | "masuk">("keluar");
   const showIncome = flowFilter === "all" || flowFilter === "masuk";
   const showExpense = flowFilter === "all" || flowFilter === "keluar";
-  const monthLabel = new Intl.DateTimeFormat("id-ID", {
+  const monthLabel = new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
   }).format(new Date(`${bulan}-01T00:00:00`));
@@ -140,13 +142,13 @@ export function MonthlyReport({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Laporan Keuangan Bulanan
+            {t.reportEyebrow}
           </span>
           <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight capitalize text-foreground">
             {monthLabel}
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-muted">
-            Analisis tren harian, distribusi kategori, dan ekspor data transaksi bulanan.
+            {t.reportSubtitle}
           </p>
         </div>
         <button
@@ -155,29 +157,29 @@ export function MonthlyReport({
           disabled={transactions.length === 0}
           className="flex h-10.5 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-xs sm:text-sm font-semibold text-primary transition hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50 shadow-xs"
         >
-          <Download size={16} /> Ekspor CSV
+          <Download size={16} /> {t.exportCsv}
         </button>
       </div>
 
-      <section className="grid gap-4 md:grid-cols-3" aria-label="Ringkasan laporan">
-        <SummaryCard title="Total saldo" value={summary.total_saldo} change={summary.saldo_perubahan_persen} tone="balance" />
-        <SummaryCard title="Pemasukan" value={summary.total_pemasukan} change={summary.pemasukan_perubahan_persen} tone="income" />
-        <SummaryCard title="Pengeluaran" value={summary.total_pengeluaran} change={summary.pengeluaran_perubahan_persen} tone="expense" />
+      <section className="grid gap-4 md:grid-cols-3" aria-label={t.reportEyebrow}>
+        <SummaryCard title={t.totalBalance} value={summary.total_saldo} change={summary.saldo_perubahan_persen} tone="balance" />
+        <SummaryCard title={t.income} value={summary.total_pemasukan} change={summary.pemasukan_perubahan_persen} tone="income" />
+        <SummaryCard title={t.expense} value={summary.total_pengeluaran} change={summary.pengeluaran_perubahan_persen} tone="expense" />
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[1.4fr_0.8fr]">
         <div className="rounded-3xl border border-border/80 bg-surface p-5 sm:p-6 shadow-xs">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-foreground">Pemasukan dan pengeluaran harian</h2>
-              <p className="mt-1 text-xs text-muted">Pergerakan nominal sepanjang {monthLabel}</p>
+              <h2 className="text-base font-semibold text-foreground">{t.dailyIncomeExpense}</h2>
+              <p className="mt-1 text-xs text-muted">{t.dailyMovementPrefix} {monthLabel}</p>
             </div>
             <div className="flex items-center rounded-full bg-surface-alt p-1 border border-border/60">
               {(
                 [
-                  { key: "all", label: "Semua" },
-                  { key: "masuk", label: "Pemasukan" },
-                  { key: "keluar", label: "Pengeluaran" },
+                  { key: "all", label: t.all },
+                  { key: "masuk", label: t.income },
+                  { key: "keluar", label: t.expense },
                 ] as const
               ).map((item) => (
                 <button
@@ -212,8 +214,8 @@ export function MonthlyReport({
                   width={48}
                 />
                 <Tooltip
-                  labelFormatter={(value) => `Tanggal ${value}`}
-                  formatter={(value, name) => [formatMoney(Number(value)), name === "pemasukan" ? "Pemasukan" : "Pengeluaran"]}
+                  labelFormatter={(value) => `${t.colDate} ${value}`}
+                  formatter={(value, name) => [formatMoney(Number(value)), name === "pemasukan" ? t.income : t.expense]}
                   contentStyle={{ border: "1px solid var(--border)", borderRadius: 8, backgroundColor: "var(--chart-tooltip)", color: "var(--foreground)", fontSize: 12 }}
                 />
                 {showIncome && <Bar dataKey="pemasukan" name="pemasukan" fill="var(--income)" radius={[3, 3, 0, 0]} isAnimationActive={false} />}
@@ -222,8 +224,8 @@ export function MonthlyReport({
             </ResponsiveContainer>
           </div>
           <div className="mt-3 flex gap-5 border-t border-border-soft pt-3 text-xs text-muted">
-            {showIncome && <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-income" />Pemasukan</span>}
-            {showExpense && <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-expense" />Pengeluaran</span>}
+            {showIncome && <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-income" />{t.income}</span>}
+            {showExpense && <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-expense" />{t.expense}</span>}
           </div>
         </div>
 
@@ -231,9 +233,9 @@ export function MonthlyReport({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-foreground">
-                {categoryType === "keluar" ? "Komposisi pengeluaran" : "Komposisi pemasukan"}
+                {categoryType === "keluar" ? t.expenseComposition : t.incomeComposition}
               </h2>
-              <p className="mt-1 text-xs text-muted">Berdasarkan kategori</p>
+              <p className="mt-1 text-xs text-muted">{t.byCategory}</p>
             </div>
             <div className="flex items-center rounded-full bg-surface-alt p-1 border border-border/60">
               <button
@@ -243,7 +245,7 @@ export function MonthlyReport({
                   categoryType === "keluar" ? "bg-rose-500 text-white shadow-xs" : "text-muted hover:text-foreground"
                 }`}
               >
-                Keluar
+                {t.inOutShortExpense}
               </button>
               <button
                 type="button"
@@ -252,13 +254,13 @@ export function MonthlyReport({
                   categoryType === "masuk" ? "bg-emerald-600 text-white shadow-xs" : "text-muted hover:text-foreground"
                 }`}
               >
-                Masuk
+                {t.inOutShortIncome}
               </button>
             </div>
           </div>
           {categoryBreakdown.length === 0 ? (
             <p className="grid min-h-70 place-items-center text-center text-sm text-muted">
-              {categoryType === "keluar" ? "Belum ada pengeluaran bulan ini." : "Belum ada pemasukan bulan ini."}
+              {categoryType === "keluar" ? t.noExpenseThisMonth : t.noIncomeThisMonth}
             </p>
           ) : (
             <>
@@ -288,22 +290,22 @@ export function MonthlyReport({
 
       <section className="overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-xs">
         <div className="border-b border-border-soft px-4 py-4 sm:px-5">
-          <h2 className="text-base font-semibold text-foreground">Rincian transaksi</h2>
-          <p className="mt-1 text-xs text-muted">{transactions.length} transaksi pada bulan ini</p>
+          <h2 className="text-base font-semibold text-foreground">{t.transactionDetails}</h2>
+          <p className="mt-1 text-xs text-muted">{transactions.length} {t.transactionsThisMonthSuffix}</p>
         </div>
         {transactions.length === 0 ? (
-          <p className="px-5 py-10 text-center text-sm text-muted">Tidak ada transaksi untuk dilaporkan.</p>
+          <p className="px-5 py-10 text-center text-sm text-muted">{t.noTransactionsYet}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-150 text-left">
-              <thead><tr className="border-b border-border-soft text-xs font-medium text-muted"><th className="px-5 py-3">Tanggal</th><th className="px-5 py-3">Keterangan</th><th className="px-5 py-3">Kategori</th><th className="px-5 py-3">Jenis</th><th className="px-5 py-3 text-right">Nominal</th></tr></thead>
+              <thead><tr className="border-b border-border-soft text-xs font-medium text-muted"><th className="px-5 py-3">{t.colDate}</th><th className="px-5 py-3">{t.colDescription}</th><th className="px-5 py-3">{t.colCategory}</th><th className="px-5 py-3">{t.colType}</th><th className="px-5 py-3 text-right">{t.colAmount}</th></tr></thead>
               <tbody className="divide-y divide-border-soft">
                 {transactions.map((transaction) => (
                   <tr key={transaction.id}>
                     <td className="whitespace-nowrap px-5 py-3 text-sm text-muted">{displayDate(transaction.tanggal)}</td>
                     <td className="max-w-60 truncate px-5 py-3 text-sm font-medium text-foreground-soft">{transaction.keterangan}</td>
-                    <td className="px-5 py-3 text-sm text-muted">{categoryNameById.get(transaction.category_id) ?? "Kategori dihapus"}</td>
-                    <td className="px-5 py-3 text-sm text-muted">{transaction.tipe === "masuk" ? "Pemasukan" : "Pengeluaran"}</td>
+                    <td className="px-5 py-3 text-sm text-muted">{categoryNameById.get(transaction.category_id) ?? "-"}</td>
+                    <td className="px-5 py-3 text-sm text-muted">{transaction.tipe === "masuk" ? t.income : t.expense}</td>
                     <td className={`whitespace-nowrap px-5 py-3 text-right text-sm font-semibold tabular-nums ${transaction.tipe === "masuk" ? "text-income" : "text-expense"}`}>
                       {transaction.tipe === "masuk" ? "+ " : "- "}{formatMoney(transaction.nominal)}
                     </td>

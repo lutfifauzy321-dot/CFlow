@@ -25,19 +25,19 @@ export async function UserCard() {
       .toUpperCase() || "CF";
 
   return (
-    <div className="flex items-center gap-3 px-1 py-1">
-      {avatarUrl ? (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img
-          src={avatarUrl}
-          alt={name}
-          className="size-9.5 shrink-0 rounded-full object-cover border border-white/30 shadow-xs"
-        />
-      ) : (
-        <div className="grid size-9.5 shrink-0 place-items-center rounded-full bg-white/20 text-xs font-bold tracking-tight text-white border border-white/20 shadow-xs">
-          {initials}
-        </div>
-      )}
+    <div className="flex items-center gap-3 px-1 py-1" suppressHydrationWarning>
+      <div className="relative grid size-9.5 shrink-0 place-items-center overflow-hidden rounded-full bg-white/20 text-xs font-bold tracking-tight text-white border border-white/25 shadow-xs">
+        {avatarUrl ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={avatarUrl}
+            alt={name}
+            className="size-full object-cover"
+          />
+        ) : (
+          <span>{initials}</span>
+        )}
+      </div>
 
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-white leading-tight">

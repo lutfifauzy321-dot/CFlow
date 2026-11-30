@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { AlertTriangle, Check, Save, ShieldAlert, Target, Wallet } from "lucide-react";
 import { saveBudgetAction } from "@/actions/budget";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useNotification } from "@/components/providers/NotificationProvider";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { BudgetProgress } from "@/services/budget.service";
@@ -22,6 +23,7 @@ export function BudgetManager({
   totalSpent,
 }: BudgetManagerProps) {
   const { formatMoney } = useCurrency();
+  const { t } = useLanguage();
   const { toast } = useNotification();
   const [limits, setLimits] = useState<Record<string, string>>(() =>
     Object.fromEntries(
@@ -78,7 +80,7 @@ export function BudgetManager({
             <span className="grid size-10 place-items-center rounded-2xl bg-primary-soft text-primary">
               <Target size={19} strokeWidth={2.2} />
             </span>
-            <p className="text-xs font-medium text-muted">Total Batas Anggaran</p>
+            <p className="text-xs font-medium text-muted">{t.totalBudgetLimit}</p>
           </div>
           <p className="mt-4 text-xl sm:text-2xl font-bold tabular-nums text-foreground">
             {formatMoney(totalLimit)}
@@ -90,7 +92,7 @@ export function BudgetManager({
             <span className="grid size-10 place-items-center rounded-2xl bg-rose-50 text-rose-500 border border-rose-100 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/40">
               <Wallet size={19} strokeWidth={2.2} />
             </span>
-            <p className="text-xs font-medium text-muted">Total Pengeluaran</p>
+            <p className="text-xs font-medium text-muted">{t.totalExpense}</p>
           </div>
           <p className="mt-4 text-xl sm:text-2xl font-bold tabular-nums text-foreground">
             {formatMoney(totalSpent)}
@@ -108,14 +110,14 @@ export function BudgetManager({
             >
               <ShieldAlert size={19} strokeWidth={2.2} />
             </span>
-            <p className="text-xs font-medium text-muted">Kategori Melewati Batas</p>
+            <p className="text-xs font-medium text-muted">{t.overBudgetCategories}</p>
           </div>
           <p
             className={`mt-4 text-xl sm:text-2xl font-bold tabular-nums ${
               overBudgetCount ? "text-expense" : "text-income"
             }`}
           >
-            {overBudgetCount} <span className="text-xs font-medium text-muted">kategori</span>
+            {overBudgetCount} <span className="text-xs font-medium text-muted">{t.categoryUnit}</span>
           </p>
         </div>
       </section>
@@ -123,13 +125,13 @@ export function BudgetManager({
       {/* Budget List Table */}
       <section
         className="overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-xs"
-        aria-label="Anggaran per kategori"
+        aria-label={t.budgetTitle}
       >
         <div className="hidden md:grid md:grid-cols-[minmax(160px,1.1fr)_minmax(180px,1fr)_minmax(190px,1.3fr)_210px] gap-4 border-b border-border-soft bg-surface-alt/70 px-6 py-3.5 text-xs font-semibold uppercase tracking-wide text-muted">
-          <span>Kategori</span>
-          <span>Terpakai / Batas</span>
-          <span>Progres Pemakaian</span>
-          <span className="text-right">Atur Batas (Rp)</span>
+          <span>{t.colCategory}</span>
+          <span>{t.colSpentVsLimit}</span>
+          <span>{t.colUsageProgress}</span>
+          <span className="text-right">{t.colSetLimit}</span>
         </div>
 
         {progress.length === 0 ? (
@@ -166,7 +168,7 @@ export function BudgetManager({
                     </span>
                     <span className="block text-xs text-muted md:inline md:text-sm">
                       {" "}
-                      / {item.limit ? formatMoney(item.limit) : "Belum diatur"}
+                      / {item.limit ? formatMoney(item.limit) : t.notSet}
                     </span>
                   </div>
 
@@ -180,7 +182,7 @@ export function BudgetManager({
                               overLimit ? "font-semibold text-expense" : "text-muted"
                             }
                           >
-                            {overLimit ? "Melewati batas" : `${percentage}% terpakai`}
+                            {overLimit ? t.overLimitLabel : `${percentage}% ${t.usedSuffix}`}
                           </span>
                           <span className="font-semibold tabular-nums text-foreground-soft">
                             {percentage}%
@@ -190,18 +192,18 @@ export function BudgetManager({
                           value={item.spent}
                           max={item.limit}
                           color={overLimit ? "var(--expense)" : "var(--primary)"}
-                          label={`Progres anggaran ${item.categoryName}`}
+                          label={`${t.budgetTitle} ${item.categoryName}`}
                         />
                         {overLimit && (
                           <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-expense">
                             <AlertTriangle size={13} />
-                            Lebih {formatMoney(item.spent - item.limit)} dari batas
+                            +{formatMoney(item.spent - item.limit)}
                           </p>
                         )}
                       </>
                     ) : (
                       <span className="inline-flex rounded-full bg-surface-alt px-2.5 py-1 text-xs text-muted">
-                        Belum ada batas anggaran
+                        {t.noBudgetLimitBadge}
                       </span>
                     )}
                   </div>
@@ -217,19 +219,22 @@ export function BudgetManager({
                       </label>
                       <input
                         id={`budget-${item.categoryId}`}
-                        type="number"
-                        min="1"
-                        step="1"
+                        type="text"
                         inputMode="numeric"
-                        value={limits[item.categoryId] ?? ""}
-                        onChange={(event) =>
+                        value={
+                          limits[item.categoryId]
+                            ? Number(limits[item.categoryId]).toLocaleString("id-ID")
+                            : ""
+                        }
+                        onChange={(event) => {
+                          const digits = event.target.value.replace(/\D/g, "");
                           setLimits((previous) => ({
                             ...previous,
-                            [item.categoryId]: event.target.value,
-                          }))
-                        }
+                            [item.categoryId]: digits,
+                          }));
+                        }}
                         placeholder="Nominal"
-                        className="h-10 min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 text-sm text-foreground-soft outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 md:w-36 md:flex-none"
+                        className="h-10 min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 text-sm tabular-nums text-foreground-soft outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 md:w-36 md:flex-none"
                       />
                       <button
                         type="submit"

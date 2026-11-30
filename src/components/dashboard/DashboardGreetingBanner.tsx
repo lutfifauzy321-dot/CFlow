@@ -1,11 +1,23 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type DashboardGreetingBannerProps = {
   userName: string;
 };
 
 export function DashboardGreetingBanner({ userName }: DashboardGreetingBannerProps) {
+  const { t } = useLanguage();
   const firstName = userName.split(" ")[0] || "David";
+  const [walletPop, setWalletPop] = useState(false);
+
+  function triggerWalletPop() {
+    setWalletPop(true);
+    setTimeout(() => setWalletPop(false), 380);
+  }
 
   return (
     <section className="relative overflow-hidden rounded-3xl border border-border/80 bg-surface px-6 py-6 sm:px-8 sm:py-7 shadow-xs">
@@ -61,48 +73,53 @@ export function DashboardGreetingBanner({ userName }: DashboardGreetingBannerPro
         {/* Left Column: Greeting & Copy */}
         <div className="max-w-md lg:max-w-xl space-y-2">
           <p className="text-sm sm:text-base font-semibold text-foreground-soft flex items-center gap-1.5">
-            Halo, {firstName} <span className="inline-block">👋</span>
+            {t.hello}, {firstName}{" "}
+            <span className="inline-block origin-[70%_70%] transition-transform duration-300 hover:rotate-12">
+              👋
+            </span>
           </p>
           <h1 className="text-2xl sm:text-3xl lg:text-[38px] font-extrabold tracking-tight text-foreground font-sans leading-[1.18]">
-            Atur arus uangmu <br className="hidden sm:inline" />
-            dengan lebih mudah
+            {t.heroTitleLine1} <br className="hidden sm:inline" />
+            {t.heroTitleLine2}
           </h1>
           <p className="text-xs sm:text-sm text-muted leading-relaxed max-w-sm">
-            Pantau saldo, atur anggaran, dan capai tujuan finansialmu.
+            {t.heroSubtitle}
           </p>
         </div>
 
-        {/* Right Column: Health Status Pill Badge + 3D Wallet & Coins with generous breathing room */}
-        <div className="relative flex items-center justify-between sm:justify-end gap-5 sm:gap-8 lg:gap-12 shrink-0 pr-4 sm:pr-8 lg:pr-12">
-          {/* Health Status Pill Badge matching reference crop */}
-          <div className="flex items-center gap-3 rounded-full bg-white dark:bg-[#1a1438] px-4 sm:px-5 py-2.5 text-xs font-semibold text-foreground shadow-sm border border-purple-100/80 dark:border-purple-800/40 shrink-0">
-            <span className="grid size-6 sm:size-7 place-items-center rounded-full bg-emerald-500 text-white shrink-0 shadow-xs">
-              <CheckCircle2 size={16} strokeWidth={2.8} />
-            </span>
-            <div className="leading-tight text-left">
-              <p className="text-[12px] sm:text-[13px] font-bold text-foreground font-sans">
-                Finansial sehat,
-              </p>
-              <p className="text-[11px] sm:text-[12px] text-muted font-normal">
-                hidup lebih tenang
-              </p>
-            </div>
-          </div>
-
-          {/* 3D Purple Wallet & Floating Golden Coins Illustration */}
-          <div className="relative select-none shrink-0 py-2">
+        {/* Right Column: Interactive 3D Wallet & Coins on top, Health Status Pill Badge centered underneath */}
+        <div className="relative flex flex-col items-center gap-2.5 shrink-0 sm:pr-4 lg:pr-6">
+          {/* Interactive 3D Purple Wallet & Floating Golden Coins Illustration */}
+          <button
+            type="button"
+            onClick={triggerWalletPop}
+            aria-label="Ilustrasi dompet CFlow"
+            className="group/wallet relative cursor-pointer select-none shrink-0 pt-2 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-3xl"
+          >
             {/* Floating Gold Coin 1 (top-left) */}
-            <div className="absolute -left-4 -top-1.5 size-7 sm:size-8 rounded-full bg-gradient-to-tr from-amber-500 via-amber-400 to-yellow-200 shadow-md border-2 border-yellow-100 flex items-center justify-center z-20">
+            <div
+              className={`absolute -left-4 -top-1.5 size-7 sm:size-8 rounded-full bg-gradient-to-tr from-amber-500 via-amber-400 to-yellow-200 shadow-md border-2 border-yellow-100 flex items-center justify-center z-20 animate-float-slow transition-transform duration-300 ease-out group-hover/wallet:-translate-y-2.5 group-hover/wallet:-rotate-12 ${
+                walletPop ? "-translate-y-4 scale-115 -rotate-18" : ""
+              }`}
+            >
               <div className="size-3.5 sm:size-4 rounded-full border border-amber-600/40 bg-amber-400/20" />
             </div>
 
             {/* Floating Gold Coin 2 (top-right) */}
-            <div className="absolute -right-3 -top-2 size-8 sm:size-9 rounded-full bg-gradient-to-tr from-amber-500 via-amber-400 to-yellow-200 shadow-md border-2 border-yellow-100 flex items-center justify-center rotate-12 z-20">
+            <div
+              className={`absolute -right-3 -top-2 size-8 sm:size-9 rounded-full bg-gradient-to-tr from-amber-500 via-amber-400 to-yellow-200 shadow-md border-2 border-yellow-100 flex items-center justify-center rotate-12 z-20 animate-float-slow-delay transition-transform duration-300 ease-out group-hover/wallet:-translate-y-3 group-hover/wallet:rotate-24 ${
+                walletPop ? "-translate-y-5 scale-115 rotate-30" : ""
+              }`}
+            >
               <div className="size-4 sm:size-4.5 rounded-full border border-amber-600/40 bg-amber-400/20" />
             </div>
 
-            {/* 3D Purple Wallet SVG with ample viewBox so nothing is clipped */}
-            <div className="relative size-24 sm:size-28">
+            {/* 3D Purple Wallet SVG with tactile hover & click animation */}
+            <div
+              className={`relative size-24 sm:size-28 transition-transform duration-300 ease-out group-hover/wallet:-translate-y-1.5 group-hover/wallet:rotate-3 group-active/wallet:scale-95 ${
+                walletPop ? "scale-105 -rotate-3" : ""
+              }`}
+            >
               <svg viewBox="0 0 140 125" fill="none" className="size-full overflow-visible">
                 <defs>
                   <linearGradient id="wGradBody" x1="20" y1="20" x2="115" y2="110" gradientUnits="userSpaceOnUse">
@@ -171,7 +188,7 @@ export function DashboardGreetingBanner({ userName }: DashboardGreetingBannerPro
             </div>
 
             {/* Decorative Purple Leaf Sprig matching reference crop */}
-            <div className="absolute top-14 -right-4 size-7 select-none pointer-events-none">
+            <div className="absolute top-14 -right-4 size-7 select-none pointer-events-none transition-transform duration-300 ease-out group-hover/wallet:rotate-12 group-hover/wallet:translate-x-0.5">
               <svg viewBox="0 0 28 28" fill="none" className="size-full">
                 <path
                   d="M4 24 C10 22, 18 16, 24 6 C24 14, 18 22, 4 24 Z"
@@ -185,7 +202,25 @@ export function DashboardGreetingBanner({ userName }: DashboardGreetingBannerPro
                 />
               </svg>
             </div>
-          </div>
+          </button>
+
+          {/* Interactive Health Status Pill Badge positioned below the wallet icon */}
+          <Link
+            href="/ringkasan"
+            className="group/badge flex items-center gap-2.5 rounded-full bg-white dark:bg-[#1a1438] px-4 py-2 text-xs font-semibold text-foreground shadow-sm border border-purple-100/80 dark:border-purple-800/40 shrink-0 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md active:scale-95"
+          >
+            <span className="grid size-6 place-items-center rounded-full bg-emerald-500 text-white shrink-0 shadow-xs transition-transform duration-200 group-hover/badge:scale-110">
+              <CheckCircle2 size={14} strokeWidth={2.8} />
+            </span>
+            <div className="leading-tight text-left">
+              <p className="text-[12px] font-bold text-foreground font-sans">
+                {t.healthTitle}
+              </p>
+              <p className="text-[11px] text-muted font-normal">
+                {t.healthSubtitle}
+              </p>
+            </div>
+          </Link>
         </div>
       </div>
     </section>

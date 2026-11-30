@@ -6,6 +6,8 @@ import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
 import { SummaryCard } from "@/components/dashboard/SummaryCard";
 import { TopCategories } from "@/components/dashboard/TopCategories";
 import { createClient, getCurrentProfile, getCurrentUser } from "@/lib/supabase/server";
+import { getServerLanguage } from "@/lib/i18n/server";
+import { LANGUAGES, TRANSLATIONS } from "@/lib/i18n/translations";
 import {
   getCashFlowHistory,
   getCategorySpending,
@@ -39,8 +41,10 @@ export default async function DashboardPage({
   const monthParam = firstValue(params.bulan);
   const bulan = isValidMonth(monthParam) ? monthParam : currentMonth();
 
-  const user = await getCurrentUser();
+  const [user, lang] = await Promise.all([getCurrentUser(), getServerLanguage()]);
   if (!user) redirect("/login");
+  const t = TRANSLATIONS[lang];
+  const locale = LANGUAGES[lang].locale;
 
   const supabase = await createClient();
 
@@ -71,7 +75,7 @@ export default async function DashboardPage({
     (typeof user.email === "string" ? user.email.split("@")[0] : "David");
 
   const [year, monthNumber] = bulan.split("-").map(Number);
-  const bulanLabel = new Intl.DateTimeFormat("id-ID", {
+  const bulanLabel = new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
   }).format(new Date(year, monthNumber - 1, 1));
@@ -115,25 +119,25 @@ export default async function DashboardPage({
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <SummaryCard
-          title="Total Saldo"
+          title={t.totalBalance}
           value={summary.total_saldo}
           change={summary.saldo_perubahan_persen}
           tone="balance"
         />
         <SummaryCard
-          title="Pemasukan"
+          title={t.income}
           value={summary.total_pemasukan}
           change={summary.pemasukan_perubahan_persen}
           tone="income"
         />
         <SummaryCard
-          title="Pengeluaran"
+          title={t.expense}
           value={summary.total_pengeluaran}
           change={summary.pengeluaran_perubahan_persen}
           tone="expense"
         />
         <SummaryCard
-          title="Sisa Anggaran"
+          title={t.remainingBudget}
           value={sisaAnggaran}
           change={summary.saldo_perubahan_persen}
           tone="budget"

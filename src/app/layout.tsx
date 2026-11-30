@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { CurrencyProvider } from "@/components/providers/CurrencyProvider";
+import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { NotificationProvider } from "@/components/providers/NotificationProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { getServerLanguage } from "@/lib/i18n/server";
 import { getServerCurrency } from "@/lib/utils/currency-server";
 import "./globals.css";
 
@@ -30,15 +32,20 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const initialCurrency = await getServerCurrency();
+  const [initialCurrency, initialLanguage] = await Promise.all([
+    getServerCurrency(),
+    getServerLanguage(),
+  ]);
 
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang={initialLanguage} suppressHydrationWarning>
       <body className={`${geistSans.variable} antialiased`}>
         <ThemeProvider>
-          <CurrencyProvider initialCurrency={initialCurrency}>
-            <NotificationProvider>{children}</NotificationProvider>
-          </CurrencyProvider>
+          <LanguageProvider initialLanguage={initialLanguage}>
+            <CurrencyProvider initialCurrency={initialCurrency}>
+              <NotificationProvider>{children}</NotificationProvider>
+            </CurrencyProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { SavingsGoalsManager } from "@/components/management/SavingsGoalsManager";
+import { getServerLanguage } from "@/lib/i18n/server";
+import { TRANSLATIONS } from "@/lib/i18n/translations";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { getSavingsGoals } from "@/services/saving.service";
 
@@ -7,19 +9,23 @@ export default async function TargetTabunganPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const goals = await getSavingsGoals(user.id);
+  const [goals, lang] = await Promise.all([
+    getSavingsGoals(user.id),
+    getServerLanguage(),
+  ]);
+  const t = TRANSLATIONS[lang];
 
   return (
     <div className="mx-auto max-w-360 space-y-6">
       <div>
         <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-          Rencana Masa Depan
+          {t.savingsEyebrow}
         </span>
         <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          Target Tabungan
+          {t.savingsTitle}
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-muted">
-          Buat tujuan, pantau progres, dan catat setoran tabunganmu.
+          {t.savingsSubtitle}
         </p>
       </div>
       <SavingsGoalsManager goals={goals} />

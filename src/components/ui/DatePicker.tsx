@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type DatePickerProps = {
   value: string;
@@ -26,10 +27,11 @@ function toIsoDate(year: number, monthIndex: number, day: number) {
 export function DatePicker({
   value,
   onChange,
-  placeholder = "Pilih tanggal",
+  placeholder,
   id,
   disabled,
 }: DatePickerProps) {
+  const { t, locale } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -76,13 +78,13 @@ export function DatePicker({
     };
   }, [open]);
 
-  const monthTitle = new Intl.DateTimeFormat("id-ID", {
+  const monthTitle = new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
   }).format(new Date(viewYear, viewMonth, 1));
 
   const displayLabel = parsed
-    ? new Intl.DateTimeFormat("id-ID", {
+    ? new Intl.DateTimeFormat(locale, {
         day: "numeric",
         month: "long",
         year: "numeric",
@@ -115,7 +117,7 @@ export function DatePicker({
         className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 text-left text-sm text-foreground outline-none transition hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <span className={displayLabel ? "text-foreground" : "text-muted"}>
-          {displayLabel || placeholder}
+          {displayLabel || placeholder || t.selectDate}
         </span>
         <CalendarDays size={16} className="shrink-0 text-primary" />
       </button>
@@ -193,14 +195,14 @@ export function DatePicker({
               }}
               className="rounded-lg px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary-soft transition"
             >
-              Hari Ini
+              {t.today}
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
               className="rounded-lg px-2.5 py-1 text-xs font-medium text-muted hover:bg-surface-alt transition"
             >
-              Tutup
+              {t.close}
             </button>
           </div>
         </div>

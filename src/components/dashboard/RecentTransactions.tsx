@@ -1,13 +1,16 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { TransactionBadge } from "@/components/transaksi/TransactionBadge";
 import { Money } from "@/components/ui/Money";
 import type { Transaction } from "@/types";
 
 type RecentTransaction = Transaction & { nama_kategori: string };
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("id-ID", {
+function formatDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -19,34 +22,35 @@ export function RecentTransactions({
 }: {
   transactions: RecentTransaction[];
 }) {
+  const { t, locale } = useLanguage();
   return (
-    <section className="overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-xs transition-colors" aria-label="Transaksi terbaru">
+    <section className="overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-xs transition-colors" aria-label={t.recentTransactions}>
       <div className="flex items-center justify-between gap-4 border-b border-border-soft px-4 py-4 sm:px-5">
         <div>
-          <h2 className="text-base font-semibold text-foreground">Transaksi terbaru</h2>
-          <p className="mt-1 text-xs text-muted">Aktivitas keuangan terakhir</p>
+          <h2 className="text-base font-semibold text-foreground">{t.recentTransactions}</h2>
+          <p className="mt-1 text-xs text-muted">{t.recentTransactionsSubtitle}</p>
         </div>
         <Link
           href="/transaksi"
           className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-hover"
         >
-          Lihat semua <ArrowRight size={16} />
+          {t.viewAll} <ArrowRight size={16} />
         </Link>
       </div>
 
       {transactions.length === 0 ? (
         <p className="px-5 py-12 text-center text-sm text-muted">
-          Belum ada transaksi yang tercatat.
+          {t.noTransactionsYet}
         </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-140 border-collapse text-left">
             <thead>
               <tr className="border-b border-border-soft text-xs font-medium text-muted">
-                <th scope="col" className="px-5 py-3">Keterangan</th>
-                <th scope="col" className="px-5 py-3">Kategori</th>
-                <th scope="col" className="px-5 py-3">Tanggal</th>
-                <th scope="col" className="px-5 py-3 text-right">Nominal</th>
+                <th scope="col" className="px-5 py-3">{t.colDescription}</th>
+                <th scope="col" className="px-5 py-3">{t.colCategory}</th>
+                <th scope="col" className="px-5 py-3">{t.colDate}</th>
+                <th scope="col" className="px-5 py-3 text-right">{t.colAmount}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-soft">
@@ -72,7 +76,7 @@ export function RecentTransactions({
                     {transaction.nama_kategori}
                   </td>
                   <td className="px-5 py-3.5 text-sm text-muted">
-                    {formatDate(transaction.tanggal)}
+                    {formatDate(transaction.tanggal, locale)}
                   </td>
                   <td
                     className={`px-5 py-3.5 text-right text-sm font-semibold tabular-nums ${

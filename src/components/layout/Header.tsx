@@ -25,6 +25,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { MonthPicker } from "@/components/layout/MonthPicker";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type HeaderProps = {
   onMenuClick: () => void;
@@ -93,6 +94,7 @@ export function Header({ onMenuClick }: HeaderProps) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const { currency, activeRate, ratesPayload } = useCurrency();
+  const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
@@ -176,7 +178,7 @@ export function Header({ onMenuClick }: HeaderProps) {
                 setSearchValue(e.target.value);
                 setSearchFocused(true);
               }}
-              placeholder="Cari menu, laporan, atau transaksi..."
+              placeholder={t.searchPlaceholder}
               className="h-10.5 w-full rounded-full border border-border bg-white dark:bg-[#191038] pl-10 pr-9 text-xs sm:text-sm text-foreground outline-none transition-all placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 shadow-xs"
             />
             {searchValue && (
@@ -336,8 +338,8 @@ export function Header({ onMenuClick }: HeaderProps) {
           className="flex h-10.5 items-center gap-2 rounded-full bg-primary hover:bg-primary-hover px-4 text-xs sm:text-sm font-semibold text-white shadow-md shadow-primary/20 transition-all active:scale-95"
         >
           <Plus size={16} strokeWidth={2.4} />
-          <span className="hidden sm:inline">Tambah Transaksi</span>
-          <span className="sm:hidden">Tambah</span>
+          <span className="hidden sm:inline">{t.addTransaction}</span>
+          <span className="sm:hidden">{t.addShort}</span>
         </Link>
       </div>
 

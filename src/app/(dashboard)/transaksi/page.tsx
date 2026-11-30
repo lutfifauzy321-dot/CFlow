@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { TransactionTable } from "@/components/transaksi/TransactionTable";
+import { getServerLanguage } from "@/lib/i18n/server";
+import { TRANSLATIONS } from "@/lib/i18n/translations";
 import { getCurrentUser } from "@/lib/supabase/server";
 import {
   getTransactionCategories,
@@ -31,8 +33,9 @@ export default async function TransaksiPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const user = await getCurrentUser();
+  const [user, lang] = await Promise.all([getCurrentUser(), getServerLanguage()]);
   if (!user) redirect("/login");
+  const t = TRANSLATIONS[lang];
 
   const monthParam = firstValue(params.bulan);
   const bulan = isMonth(monthParam) ? monthParam : currentMonth();
@@ -78,17 +81,17 @@ export default async function TransaksiPage({
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Pencatatan Arus Uang
+            {t.transactionsEyebrow}
           </span>
           <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Transaksi
+            {t.transactionsTitle}
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-muted">
-            Lihat, cari, dan kelola seluruh catatan pemasukan serta pengeluaranmu.
+            {t.transactionsSubtitle}
           </p>
         </div>
         <span className="inline-flex w-fit items-center rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-foreground-soft shadow-2xs">
-          {result.total} transaksi bulan ini
+          {result.total} {t.transactionsThisMonthSuffix}
         </span>
       </div>
 

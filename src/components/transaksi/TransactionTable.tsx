@@ -15,6 +15,7 @@ import {
 import { deleteTransactionAction } from "@/actions/transaction";
 import { AddTransactionModal } from "@/components/transaksi/AddTransactionModal";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useNotification } from "@/components/providers/NotificationProvider";
 import { TransactionBadge } from "@/components/transaksi/TransactionBadge";
 import type { Category, Transaction, TransactionType } from "@/types";
@@ -62,6 +63,7 @@ export function TransactionTable({
 }: TransactionTableProps) {
   const router = useRouter();
   const { formatMoney } = useCurrency();
+  const { t } = useLanguage();
   const { confirm, toast } = useNotification();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
@@ -136,7 +138,7 @@ export function TransactionTable({
               type="search"
               name="search"
               defaultValue={filters.search}
-              placeholder="Cari keterangan..."
+              placeholder={t.searchDescriptionPlaceholder}
               maxLength={100}
               className="h-11 w-full rounded-xl border border-border bg-surface pl-9 pr-3 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/25 shadow-xs"
             />
@@ -148,9 +150,9 @@ export function TransactionTable({
               defaultValue={filters.tipe}
               className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground-soft outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 sm:min-w-35 shadow-xs"
             >
-              <option value="">Semua jenis</option>
-              <option value="masuk">Masuk (Pemasukan)</option>
-              <option value="keluar">Keluar (Pengeluaran)</option>
+              <option value="">{t.allTypes}</option>
+              <option value="masuk">{t.income}</option>
+              <option value="keluar">{t.expense}</option>
             </select>
           </label>
           <label>
@@ -160,7 +162,7 @@ export function TransactionTable({
               defaultValue={filters.kategori}
               className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground-soft outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 sm:min-w-41.25 shadow-xs"
             >
-              <option value="">Semua kategori</option>
+              <option value="">{t.allCategories}</option>
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.nama}
@@ -173,14 +175,14 @@ export function TransactionTable({
               type="submit"
               className="h-11 rounded-xl bg-primary-soft px-4 text-sm font-semibold text-primary transition hover:bg-primary-soft/80"
             >
-              Terapkan
+              {t.applyFilter}
             </button>
             {(filters.search || filters.tipe || filters.kategori) && (
               <Link
                 href={`/transaksi?bulan=${encodeURIComponent(filters.bulan)}`}
                 className="min-h-11 px-2 flex items-center text-sm font-medium text-muted hover:text-primary transition"
               >
-                Reset
+                {t.resetFilter}
               </Link>
             )}
           </div>
@@ -192,7 +194,7 @@ export function TransactionTable({
           className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover active:scale-95"
         >
           <Plus size={17} strokeWidth={2.4} />
-          Tambah transaksi
+          {t.addTransaction}
         </button>
       </div>
 
@@ -210,13 +212,13 @@ export function TransactionTable({
           <table className="w-full min-w-200 border-collapse text-left">
             <thead>
               <tr className="border-b border-border-soft bg-surface-alt/70 text-xs font-semibold uppercase tracking-wide text-muted">
-                <th scope="col" className="px-5 py-3.5">Tanggal</th>
-                <th scope="col" className="px-5 py-3.5">Keterangan</th>
-                <th scope="col" className="px-5 py-3.5">Kategori</th>
-                <th scope="col" className="px-5 py-3.5">Jenis</th>
-                <th scope="col" className="px-5 py-3.5">Bukti</th>
-                <th scope="col" className="px-5 py-3.5 text-right">Nominal</th>
-                <th scope="col" className="px-5 py-3.5 text-right">Aksi</th>
+                <th scope="col" className="px-5 py-3.5">{t.colDate}</th>
+                <th scope="col" className="px-5 py-3.5">{t.colDescription}</th>
+                <th scope="col" className="px-5 py-3.5">{t.colCategory}</th>
+                <th scope="col" className="px-5 py-3.5">{t.colType}</th>
+                <th scope="col" className="px-5 py-3.5">{t.colReceipt}</th>
+                <th scope="col" className="px-5 py-3.5 text-right">{t.colAmount}</th>
+                <th scope="col" className="px-5 py-3.5 text-right">{t.colActions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-soft">

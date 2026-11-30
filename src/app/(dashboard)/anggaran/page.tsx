@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { BudgetManager } from "@/components/management/BudgetManager";
+import { getServerLanguage } from "@/lib/i18n/server";
+import { TRANSLATIONS } from "@/lib/i18n/translations";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { getBudgetProgress } from "@/services/budget.service";
 
@@ -26,19 +28,23 @@ export default async function AnggaranPage({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const overview = await getBudgetProgress(user.id, bulan);
+  const [overview, lang] = await Promise.all([
+    getBudgetProgress(user.id, bulan),
+    getServerLanguage(),
+  ]);
+  const t = TRANSLATIONS[lang];
 
   return (
     <div className="mx-auto max-w-360 space-y-6">
       <div>
         <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-          Rencana Pengeluaran
+          {t.budgetEyebrow}
         </span>
         <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          Anggaran
+          {t.budgetTitle}
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-muted">
-          Tetapkan batas per kategori dan pantau pemakaian bulan ini.
+          {t.budgetSubtitle}
         </p>
       </div>
       <BudgetManager bulan={bulan} {...overview} />

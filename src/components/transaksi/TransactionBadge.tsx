@@ -1,6 +1,10 @@
+"use client";
+
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { TransactionType } from "@/types";
 
 export function TransactionBadge({ tipe }: { tipe: TransactionType }) {
+  const { t } = useLanguage();
   const isIncome = tipe === "masuk";
 
   return (
@@ -15,7 +19,7 @@ export function TransactionBadge({ tipe }: { tipe: TransactionType }) {
         aria-hidden="true"
         className={`size-1.5 rounded-full ${isIncome ? "bg-income" : "bg-expense"}`}
       />
-      {isIncome ? "Masuk" : "Keluar"}
+      {isIncome ? t.inOutShortIncome : t.inOutShortExpense}
     </span>
   );
 }

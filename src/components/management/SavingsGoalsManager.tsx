@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { Check, PiggyBank, Plus, Target, Trash2, Trophy, X } from "lucide-react";
 import { addSavingsContributionAction, createSavingsGoalAction, deleteSavingsGoalAction } from "@/actions/saving";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useNotification } from "@/components/providers/NotificationProvider";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -19,6 +20,13 @@ import type { SavingsGoal } from "@/types";
 const fieldClassName =
   "mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
 
+const QUICK_NOMINAL_STEPS = [
+  { amount: 1_000, label: "+1.000" },
+  { amount: 10_000, label: "+10.000" },
+  { amount: 100_000, label: "+100.000" },
+  { amount: 1_000_000, label: "+1.000.000" },
+] as const;
+
 function GoalForm({
   onCancel,
   onSaved,
@@ -26,6 +34,7 @@ function GoalForm({
   onCancel: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useLanguage();
   const [serverError, setServerError] = useState<string>();
   const [isPending, startTransition] = useTransition();
   const form = useForm<SavingsGoalInput>({
@@ -46,14 +55,32 @@ function GoalForm({
     });
   }
 
+  const currentTarget = form.watch("targetNominal");
+  const safeTarget =
+    typeof currentTarget === "number" && Number.isFinite(currentTarget) && currentTarget > 0
+      ? currentTarget
+      : 0;
+
+  function addQuickTarget(delta: number) {
+    const next = Math.min(Number.MAX_SAFE_INTEGER, safeTarget + delta);
+    form.setValue("targetNominal", next, { shouldValidate: true, shouldDirty: true });
+  }
+
+  function resetTarget() {
+    form.setValue("targetNominal", undefined as unknown as number, {
+      shouldValidate: false,
+      shouldDirty: true,
+    });
+  }
+
   return (
     <form onSubmit={form.handleSubmit(submit)} className="space-y-4">
       <label className="block text-sm font-medium text-foreground-soft">
-        Nama target
+        {t.goalNameLabel}
         <input
           {...form.register("nama")}
           className={fieldClassName}
-          placeholder="Contoh: Dana darurat / Liburan"
+          placeholder={t.goalNamePlaceholder}
         />
         {form.formState.errors.nama && (
           <span className="mt-1 block text-xs text-danger">
@@ -62,15 +89,35 @@ function GoalForm({
         )}
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-medium text-foreground-soft">
-          Nominal target (Rp)
+        <div className="block text-sm font-medium text-foreground-soft">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="goal-target-nominal">{t.goalTargetNominalLabel}</label>
+            {safeTarget > 0 && (
+              <span className="text-xs font-semibold tabular-nums text-primary">
+                Rp {safeTarget.toLocaleString("id-ID")}
+              </span>
+            )}
+          </div>
           <input
-            {...form.register("targetNominal", { valueAsNumber: true })}
-            type="number"
-            min="1"
-            step="1"
+            id="goal-target-nominal"
+            type="text"
             inputMode="numeric"
-            className={fieldClassName}
+            value={safeTarget > 0 ? safeTarget.toLocaleString("id-ID") : ""}
+            onChange={(e) => {
+              const digits = e.target.value.replace(/\D/g, "");
+              if (!digits) {
+                resetTarget();
+                return;
+              }
+              const parsed = Number(digits);
+              if (Number.isSafeInteger(parsed)) {
+                form.setValue("targetNominal", parsed, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+              }
+            }}
+            className={`${fieldClassName} tabular-nums font-medium`}
             placeholder="0"
           />
           {form.formState.errors.targetNominal && (
@@ -78,13 +125,13 @@ function GoalForm({
               {form.formState.errors.targetNominal.message}
             </span>
           )}
-        </label>
+        </div>
         <div className="block text-sm font-medium text-foreground-soft">
-          <span>Target tercapai pada</span>
+          <span>{t.goalDeadlineLabel}</span>
           <DatePicker
             value={form.watch("deadline")}
             onChange={(val) => form.setValue("deadline", val, { shouldValidate: true })}
-            placeholder="Pilih tanggal tenggat"
+            placeholder={t.goalDeadlinePlaceholder}
           />
           {form.formState.errors.deadline && (
             <span className="mt-1 block text-xs text-danger">
@@ -92,6 +139,32 @@ function GoalForm({
             </span>
           )}
         </div>
+      </div>
+
+      {/* Quick-Add Nominal Buttons matching TransactionForm */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-[11px] font-medium text-muted">
+          {t.quickAdd}
+        </span>
+        {QUICK_NOMINAL_STEPS.map((item) => (
+          <button
+            key={item.amount}
+            type="button"
+            onClick={() => addQuickTarget(item.amount)}
+            className="rounded-lg border border-border bg-surface-alt/80 px-2.5 py-1 text-xs font-semibold tabular-nums text-foreground-soft transition hover:border-primary/50 hover:bg-primary-soft hover:text-primary active:scale-95"
+          >
+            {item.label}
+          </button>
+        ))}
+        {safeTarget > 0 && (
+          <button
+            type="button"
+            onClick={resetTarget}
+            className="ml-auto rounded-lg px-2 py-1 text-[11px] font-semibold text-muted transition hover:bg-danger-soft hover:text-danger"
+          >
+            {t.reset}
+          </button>
+        )}
       </div>
       {serverError && (
         <p role="alert" className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
@@ -104,14 +177,14 @@ function GoalForm({
           onClick={onCancel}
           className="h-10.5 rounded-xl px-4 text-sm font-medium text-muted hover:bg-surface-alt transition"
         >
-          Batal
+          {t.cancel}
         </button>
         <button
           type="submit"
           disabled={isPending}
           className="h-10.5 rounded-xl bg-primary px-5 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-hover transition disabled:opacity-60"
         >
-          {isPending ? "Menyimpan..." : "Buat target"}
+          {isPending ? t.saving : t.createTarget}
         </button>
       </div>
     </form>
@@ -126,6 +199,7 @@ function GoalCard({
   onUpdated: (message?: string) => void;
 }) {
   const { formatMoney } = useCurrency();
+  const { t, locale } = useLanguage();
   const { confirm, toast } = useNotification();
   const [amount, setAmount] = useState("");
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string }>();
@@ -199,8 +273,8 @@ function GoalCard({
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-base font-bold text-foreground">{goal.nama}</h2>
             <p className="mt-0.5 text-xs text-muted">
-              Tenggat{" "}
-              {new Intl.DateTimeFormat("id-ID", {
+              {t.deadlinePrefix}{" "}
+              {new Intl.DateTimeFormat(locale, {
                 dateStyle: "long",
                 timeZone: "UTC",
               }).format(new Date(`${goal.deadline}T00:00:00Z`))}
@@ -220,13 +294,13 @@ function GoalCard({
 
         <div className="mt-5 flex items-end justify-between gap-3">
           <div>
-            <p className="text-xs text-muted">Terkumpul</p>
+            <p className="text-xs text-muted">{t.collectedLabel}</p>
             <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
               {formatMoney(goal.terkumpul)}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted">Target</p>
+            <p className="text-xs text-muted">{t.targetLabel}</p>
             <p className="mt-1 text-sm font-semibold tabular-nums text-foreground-soft">
               {formatMoney(goal.target_nominal)}
             </p>
@@ -238,7 +312,7 @@ function GoalCard({
             value={goal.terkumpul}
             max={goal.target_nominal}
             color={completed ? "var(--income)" : "var(--primary)"}
-            label={`Progres target ${goal.nama}`}
+            label={`${t.savingsTitle} ${goal.nama}`}
           />
           <span className="w-10 shrink-0 text-right text-xs font-bold tabular-nums text-foreground-soft">
             {percentage}%
@@ -246,23 +320,35 @@ function GoalCard({
         </div>
 
         <p className={`mt-2 text-xs ${completed ? "font-semibold text-income" : "text-muted"}`}>
-          {completed ? "Target tabungan tercapai!" : `Kurang ${formatMoney(remaining)} lagi`}
+          {completed ? t.targetReached : `${t.remainingPrefix} ${formatMoney(remaining)}`}
         </p>
       </div>
 
       <div className="mt-5 border-t border-border-soft pt-4 space-y-2.5">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {[50000, 100000, 500000].map((quick) => (
             <button
               key={quick}
               type="button"
               disabled={isPending}
-              onClick={() => setAmount(String(quick))}
-              className="rounded-lg border border-border bg-surface-alt/70 px-2.5 py-1 text-[11px] font-semibold text-foreground-soft hover:border-primary/40 hover:text-primary transition"
+              onClick={() =>
+                setAmount((prev) => String((Number(prev) || 0) + quick))
+              }
+              className="rounded-lg border border-border bg-surface-alt/70 px-2.5 py-1 text-[11px] font-semibold text-foreground-soft hover:border-primary/40 hover:text-primary active:scale-95 transition"
             >
               +Rp {(quick / 1000).toLocaleString("id-ID")}rb
             </button>
           ))}
+          {amount && (
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => setAmount("")}
+              className="ml-auto rounded-lg px-2 py-1 text-[11px] font-semibold text-muted hover:bg-danger-soft hover:text-danger transition"
+            >
+              Reset
+            </button>
+          )}
         </div>
 
         <form onSubmit={addContribution} className="flex gap-2">
@@ -271,21 +357,22 @@ function GoalCard({
           </label>
           <input
             id={`contribution-${goal.id}`}
-            type="number"
-            min="1"
-            step="1"
+            type="text"
             inputMode="numeric"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-            placeholder="Nominal setoran (Rp)"
-            className="h-10.5 min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+            value={amount ? Number(amount).toLocaleString("id-ID") : ""}
+            onChange={(event) => {
+              const digits = event.target.value.replace(/\D/g, "");
+              setAmount(digits);
+            }}
+            placeholder={t.depositPlaceholder}
+            className="h-10.5 min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 text-sm tabular-nums text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
           <button
             type="submit"
             disabled={isPending}
             className="flex h-10.5 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-primary-hover transition disabled:opacity-50"
           >
-            <Plus size={15} /> Setor
+            <Plus size={15} /> {t.depositButton}
           </button>
         </form>
 
@@ -308,6 +395,7 @@ function GoalCard({
 export function SavingsGoalsManager({ goals }: { goals: SavingsGoal[] }) {
   const router = useRouter();
   const { formatMoney } = useCurrency();
+  const { t } = useLanguage();
   const { toast } = useNotification();
   const [showForm, setShowForm] = useState(false);
   const [pageError, setPageError] = useState<string>();
@@ -332,7 +420,7 @@ export function SavingsGoalsManager({ goals }: { goals: SavingsGoal[] }) {
             <span className="grid size-10 place-items-center rounded-2xl bg-primary-soft text-primary">
               <Target size={19} strokeWidth={2.2} />
             </span>
-            <p className="text-xs font-medium text-muted">Total Target Tabungan</p>
+            <p className="text-xs font-medium text-muted">{t.totalSavingsTarget}</p>
           </div>
           <p className="mt-4 text-xl sm:text-2xl font-bold tabular-nums text-foreground">
             {formatMoney(totalTarget)}
@@ -344,7 +432,7 @@ export function SavingsGoalsManager({ goals }: { goals: SavingsGoal[] }) {
             <span className="grid size-10 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/40">
               <PiggyBank size={19} strokeWidth={2.2} />
             </span>
-            <p className="text-xs font-medium text-muted">Total Terkumpul</p>
+            <p className="text-xs font-medium text-muted">{t.totalSaved}</p>
           </div>
           <p className="mt-4 text-xl sm:text-2xl font-bold tabular-nums text-income">
             {formatMoney(totalSaved)}
@@ -358,7 +446,7 @@ export function SavingsGoalsManager({ goals }: { goals: SavingsGoal[] }) {
             className="flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-semibold text-white shadow-sm hover:bg-primary-hover transition active:scale-95"
           >
             <Plus size={18} strokeWidth={2.4} />
-            <span>Buat Target</span>
+            <span>{t.createTarget}</span>
           </button>
         </div>
       </section>
@@ -407,15 +495,15 @@ export function SavingsGoalsManager({ goals }: { goals: SavingsGoal[] }) {
             <div className="mb-5 flex items-start justify-between">
               <div>
                 <h2 id="goal-title" className="text-lg font-bold text-foreground">
-                  Buat target tabungan
+                  {t.goalModalTitle}
                 </h2>
                 <p className="mt-1 text-sm text-muted">
-                  Tentukan nominal dan tenggat yang ingin dicapai.
+                  {t.goalModalSubtitle}
                 </p>
               </div>
               <button
                 type="button"
-                aria-label="Tutup"
+                aria-label={t.close}
                 onClick={() => setShowForm(false)}
                 className="grid size-10 place-items-center rounded-xl text-muted hover:bg-surface-alt transition"
               >

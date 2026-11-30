@@ -2,27 +2,47 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useNotification } from "@/components/providers/NotificationProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import {
+  Baby,
+  BookOpen,
   BriefcaseBusiness,
+  Camera,
   Car,
   CircleEllipsis,
   Clapperboard,
+  Coffee,
+  CreditCard,
+  Dumbbell,
+  Fuel,
+  Gamepad2,
   Gift,
+  GraduationCap,
+  HeartHandshake,
   HeartPulse,
   Home,
+  Landmark,
+  Music,
+  Palette,
+  PawPrint,
   Pencil,
+  Plane,
   Plus,
+  Shirt,
   ShoppingBag,
+  Smartphone,
   Tags,
   Trash2,
+  TrendingUp,
   Utensils,
   Wallet,
+  Wifi,
+  Wrench,
   X,
-  GraduationCap,
+  Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -37,39 +57,84 @@ import type { Category } from "@/types";
 
 const icons: Record<string, LucideIcon> = {
   utensils: Utensils,
+  coffee: Coffee,
   car: Car,
+  fuel: Fuel,
+  plane: Plane,
   "shopping-bag": ShoppingBag,
+  shirt: Shirt,
   clapperboard: Clapperboard,
+  gamepad: Gamepad2,
+  music: Music,
   wallet: Wallet,
+  landmark: Landmark,
+  "trending-up": TrendingUp,
+  "credit-card": CreditCard,
   home: Home,
+  zap: Zap,
+  wifi: Wifi,
+  smartphone: Smartphone,
   health: HeartPulse,
+  dumbbell: Dumbbell,
   work: BriefcaseBusiness,
   education: GraduationCap,
+  "book-open": BookOpen,
   gift: Gift,
+  "heart-handshake": HeartHandshake,
+  "paw-print": PawPrint,
+  baby: Baby,
+  wrench: Wrench,
+  camera: Camera,
   "circle-ellipsis": CircleEllipsis,
 };
 
 const iconOptions = [
   { name: "utensils", label: "Makanan" },
+  { name: "coffee", label: "Kopi & Jajan" },
   { name: "car", label: "Transportasi" },
+  { name: "fuel", label: "Bensin / BBM" },
+  { name: "plane", label: "Travel & Liburan" },
   { name: "shopping-bag", label: "Belanja" },
+  { name: "shirt", label: "Pakaian" },
   { name: "clapperboard", label: "Hiburan" },
-  { name: "wallet", label: "Keuangan" },
-  { name: "home", label: "Rumah" },
+  { name: "gamepad", label: "Game" },
+  { name: "music", label: "Musik" },
+  { name: "wallet", label: "Keuangan / Gaji" },
+  { name: "landmark", label: "Bank & Tabungan" },
+  { name: "trending-up", label: "Investasi" },
+  { name: "credit-card", label: "Cicilan & Kartu" },
+  { name: "home", label: "Rumah & Kost" },
+  { name: "zap", label: "Listrik & Tagihan" },
+  { name: "wifi", label: "Internet & WiFi" },
+  { name: "smartphone", label: "HP & Pulsa" },
   { name: "health", label: "Kesehatan" },
+  { name: "dumbbell", label: "Olahraga & Gym" },
   { name: "work", label: "Pekerjaan" },
   { name: "education", label: "Pendidikan" },
+  { name: "book-open", label: "Buku & Kursus" },
   { name: "gift", label: "Hadiah" },
+  { name: "heart-handshake", label: "Donasi & Amal" },
+  { name: "paw-print", label: "Hewan Peliharaan" },
+  { name: "baby", label: "Keluarga & Anak" },
+  { name: "wrench", label: "Perbaikan & Servis" },
+  { name: "camera", label: "Hobi & Foto" },
   { name: "circle-ellipsis", label: "Lainnya" },
 ];
 const iconLabels = Object.fromEntries(iconOptions.map((option) => [option.name, option.label]));
-const colorOptions = [
-  { token: "--primary", label: "Hijau utama" },
-  { token: "--category-2", label: "Kuning" },
-  { token: "--category-3", label: "Hijau sedang" },
-  { token: "--category-4", label: "Kuning tua" },
-  { token: "--category-5", label: "Hijau netral" },
-  { token: "--category-6", label: "Abu hijau" },
+
+const presetColors = [
+  { hex: "#552CB8", label: "Ungu CFlow" },
+  { hex: "#7C3AED", label: "Violet" },
+  { hex: "#EC4899", label: "Pink" },
+  { hex: "#F43F5E", label: "Rose" },
+  { hex: "#EF4444", label: "Merah" },
+  { hex: "#F97316", label: "Oranye" },
+  { hex: "#F59E0B", label: "Kuning Amber" },
+  { hex: "#10B981", label: "Hijau Emerald" },
+  { hex: "#14B8A6", label: "Teal" },
+  { hex: "#06B6D4", label: "Cyan" },
+  { hex: "#3B82F6", label: "Biru" },
+  { hex: "#64748B", label: "Abu Slate" },
 ];
 
 const inputClassName =
@@ -84,10 +149,9 @@ function CategoryForm({
   onCancel: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useLanguage();
   const [serverError, setServerError] = useState<string>();
   const [isPending, startTransition] = useTransition();
-  const [swatchColors, setSwatchColors] = useState<Record<string, string>>({});
-  const { resolvedTheme } = useTheme();
   const form = useForm<CategoryInput>({
     resolver: zodResolver(categorySchema),
     defaultValues: category
@@ -96,27 +160,15 @@ function CategoryForm({
           nama: category.nama,
           tipe: category.tipe,
           ikon: category.ikon,
-          warna: category.warna,
+          warna: category.warna.toUpperCase(),
         }
-      : { nama: "", tipe: "keluar", ikon: "circle-ellipsis", warna: "" },
+      : { nama: "", tipe: "keluar", ikon: "circle-ellipsis", warna: "#552CB8" },
   });
-  const { setValue } = form;
-  const selectedColor = form.watch("warna");
+  const selectedColor = form.watch("warna") || "#552CB8";
   const selectedIcon = form.watch("ikon");
+  const typedName = form.watch("nama")?.trim();
   const PreviewIcon = icons[selectedIcon] ?? CircleEllipsis;
-
-  useEffect(() => {
-    const colors = Object.fromEntries(
-      colorOptions.map(({ token }) => [
-        token,
-        getComputedStyle(document.documentElement).getPropertyValue(token).trim(),
-      ]),
-    );
-    setSwatchColors(colors);
-    if (!category && colors["--primary"]) {
-      setValue("warna", colors["--primary"].toUpperCase(), { shouldValidate: true });
-    }
-  }, [category, resolvedTheme, setValue]);
+  const safeHex = /^#[0-9A-Fa-f]{6}$/.test(selectedColor) ? selectedColor : "#552CB8";
 
   function submit(values: CategoryInput) {
     setServerError(undefined);
@@ -130,34 +182,42 @@ function CategoryForm({
   return (
     <form onSubmit={form.handleSubmit(submit)} className="space-y-4">
       <label className="block text-sm font-medium text-foreground-soft">
-        Nama kategori
-        <input {...form.register("nama")} maxLength={60} className={inputClassName} placeholder="Contoh: Transportasi" />
+        {t.categoryNameLabel}
+        <input {...form.register("nama")} maxLength={60} className={inputClassName} placeholder={t.categoryNamePlaceholder} />
         {form.formState.errors.nama && <span className="mt-1 block text-xs text-danger">{form.formState.errors.nama.message}</span>}
       </label>
 
       <label className="block text-sm font-medium text-foreground-soft">
-        Jenis
+        {t.categoryTypeLabel}
         <select {...form.register("tipe")} className={inputClassName}>
-          <option value="keluar">Pengeluaran</option>
-          <option value="masuk">Pemasukan</option>
+          <option value="keluar">{t.expense}</option>
+          <option value="masuk">{t.income}</option>
         </select>
       </label>
 
       <fieldset>
-        <legend className="text-sm font-medium text-foreground-soft">Ikon</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="flex items-center justify-between">
+          <legend className="text-sm font-medium text-foreground-soft">{t.categoryIconLabel}</legend>
+          <span className="text-xs text-muted">{iconLabels[selectedIcon] ?? "Lainnya"}</span>
+        </div>
+        <div className="mt-2 grid max-h-40 grid-cols-6 gap-2 overflow-y-auto pr-1 sm:grid-cols-8">
           {iconOptions.map(({ name, label }) => {
             const Icon = icons[name];
             return (
               <button
                 key={name}
                 type="button"
+                title={label}
                 aria-label={`Pilih ikon ${label}`}
                 aria-pressed={selectedIcon === name}
                 onClick={() => form.setValue("ikon", name, { shouldValidate: true })}
-                className={`grid size-11 place-items-center rounded-lg border transition ${selectedIcon === name ? "border-primary bg-primary-soft text-primary-strong" : "border-border text-muted hover:bg-surface-alt"}`}
+                className={`grid size-10 place-items-center rounded-xl border transition ${
+                  selectedIcon === name
+                    ? "border-primary bg-primary-soft text-primary shadow-2xs"
+                    : "border-border text-muted hover:border-primary/40 hover:bg-surface-alt hover:text-foreground"
+                }`}
               >
-                <Icon size={18} />
+                <Icon size={17} />
               </button>
             );
           })}
@@ -165,50 +225,99 @@ function CategoryForm({
       </fieldset>
 
       <fieldset>
-        <legend className="text-sm font-medium text-foreground-soft">Warna</legend>
-        <div className="mt-2 flex flex-wrap items-center gap-2.5">
-          {colorOptions.map(({ token, label }) => {
-            const color = swatchColors[token];
+        <legend className="text-sm font-medium text-foreground-soft">{t.categoryColorLabel}</legend>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {presetColors.map(({ hex, label }) => {
+            const isSelected = selectedColor.toLowerCase() === hex.toLowerCase();
             return (
               <button
-                key={token}
+                key={hex}
                 type="button"
+                title={label}
                 aria-label={`Pilih warna ${label}`}
-                aria-pressed={Boolean(color && selectedColor.toLowerCase() === color.toLowerCase())}
-                onClick={() => color && form.setValue("warna", color.toUpperCase(), { shouldValidate: true })}
-                disabled={!color}
-                className={`grid size-10 place-items-center rounded-md border border-border ${color && selectedColor.toLowerCase() === color.toLowerCase() ? "ring-2 ring-focus ring-offset-2 ring-offset-surface" : ""}`}
-                style={{ backgroundColor: color || "var(--surface-alt)" }}
+                aria-pressed={isSelected}
+                onClick={() => form.setValue("warna", hex, { shouldValidate: true })}
+                className={`size-8.5 rounded-xl border border-black/10 transition active:scale-95 ${
+                  isSelected ? "ring-2 ring-focus ring-offset-2 ring-offset-surface scale-105" : "hover:scale-105"
+                }`}
+                style={{ backgroundColor: hex }}
               />
             );
           })}
-          {/^#[0-9A-Fa-f]{6}$/.test(selectedColor) && (
-            <label className="relative grid size-10 cursor-pointer place-items-center overflow-hidden rounded-md border border-border" title="Warna lain">
-              <input
-                type="color"
-                value={selectedColor}
-                onChange={(event) => form.setValue("warna", event.target.value.toUpperCase(), { shouldValidate: true })}
-                className="absolute -inset-2 size-14 cursor-pointer"
-                aria-label="Pilih warna khusus"
-              />
-            </label>
-          )}
-          <span className="text-xs font-medium text-muted">{selectedColor}</span>
         </div>
+
+        {/* Custom Color Picker + HEX Input */}
+        <div className="mt-3 flex items-center gap-2.5">
+          <label
+            className="relative inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface-alt/80 px-3 text-xs font-semibold text-foreground-soft transition hover:border-primary/50 hover:text-primary"
+            title="Pilih warna bebas sesuai keinginan"
+          >
+            <span
+              className="grid size-5 place-items-center rounded-md border border-black/15 text-white shadow-2xs"
+              style={{ backgroundColor: safeHex }}
+            >
+              <Palette size={12} />
+            </span>
+            <span>{t.pickCustomColor}</span>
+            <input
+              type="color"
+              value={safeHex}
+              onChange={(event) =>
+                form.setValue("warna", event.target.value.toUpperCase(), {
+                  shouldValidate: true,
+                })
+              }
+              className="sr-only"
+              aria-label="Pilih warna khusus"
+            />
+          </label>
+
+          <input
+            type="text"
+            value={selectedColor}
+            maxLength={7}
+            onChange={(event) => {
+              let val = event.target.value.toUpperCase();
+              if (val && !val.startsWith("#")) val = `#${val}`;
+              form.setValue("warna", val, { shouldValidate: true });
+            }}
+            aria-label="Kode warna hex"
+            placeholder="#552CB8"
+            className="h-10 w-28 rounded-xl border border-border bg-surface px-3 text-xs font-mono font-semibold uppercase text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          />
+        </div>
+        {form.formState.errors.warna && (
+          <span className="mt-1 block text-xs text-danger">
+            {form.formState.errors.warna.message}
+          </span>
+        )}
       </fieldset>
 
-      <div className="flex items-center gap-2 rounded-lg bg-surface-alt px-3 py-2.5">
-        <span className="grid size-8 place-items-center rounded-md" style={{ color: selectedColor, backgroundColor: `color-mix(in srgb, ${selectedColor} 15%, var(--surface))` }}>
-          <PreviewIcon size={17} />
+      <div className="flex items-center gap-3 rounded-2xl border border-border-soft bg-surface-alt/70 px-3.5 py-2.5">
+        <span
+          className="grid size-9 place-items-center rounded-xl"
+          style={{
+            color: safeHex,
+            backgroundColor: `color-mix(in srgb, ${safeHex} 16%, var(--surface))`,
+          }}
+        >
+          <PreviewIcon size={18} />
         </span>
-        <span className="text-sm font-medium text-foreground-soft">Pratinjau kategori</span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-foreground-soft">
+            {typedName || t.categoryPreviewPlaceholder}
+          </p>
+          <p className="text-[11px] text-muted">
+            {iconLabels[selectedIcon] ?? "Lainnya"} · {safeHex}
+          </p>
+        </div>
       </div>
 
       {serverError && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger">{serverError}</p>}
       <div className="flex justify-end gap-2 border-t border-border-soft pt-4">
-        <button type="button" onClick={onCancel} className="h-11 rounded-lg px-4 text-sm font-medium text-muted hover:bg-surface-alt">Batal</button>
+        <button type="button" onClick={onCancel} className="h-11 rounded-lg px-4 text-sm font-medium text-muted hover:bg-surface-alt">{t.cancel}</button>
         <button type="submit" disabled={isPending} className="h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60">
-          {isPending ? "Menyimpan..." : category ? "Simpan perubahan" : "Tambah kategori"}
+          {isPending ? t.saving : category ? t.saveChanges : t.addCategory}
         </button>
       </div>
     </form>
@@ -217,6 +326,7 @@ function CategoryForm({
 
 export function CategoryManager({ categories }: { categories: Category[] }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const { confirm, toast } = useNotification();
   const [editing, setEditing] = useState<Category | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -306,20 +416,20 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border/80 bg-surface px-5 py-3.5 shadow-xs">
         <p className="text-xs sm:text-sm text-muted">
-          Kelompokkan pemasukan dan pengeluaranmu dengan ikon serta warna khusus.
+          {t.categoriesToolbarHint}
         </p>
         <button
           type="button"
           onClick={openCreate}
           className="flex h-10.5 items-center gap-2 rounded-xl bg-primary px-4 text-xs sm:text-sm font-semibold text-on-primary shadow-sm transition hover:bg-primary-hover active:scale-95"
         >
-          <Plus size={16} strokeWidth={2.4} /> Tambah Kategori
+          <Plus size={16} strokeWidth={2.4} /> {t.addCategory}
         </button>
       </div>
       {feedback && <p role="status" className={`rounded-lg px-4 py-3 text-sm ${feedback === "Kategori dihapus." ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}>{feedback}</p>}
       <div className="grid gap-5 xl:grid-cols-2">
-        {renderGroup("Pengeluaran", expense)}
-        {renderGroup("Pemasukan", income)}
+        {renderGroup(t.expense, expense)}
+        {renderGroup(t.income, income)}
       </div>
       {modalOpen && (
         <div className="fixed inset-0 z-60 flex items-end justify-center bg-foreground/50 sm:items-center sm:p-5">
@@ -328,11 +438,11 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
               <div className="flex items-start gap-3">
                 <span className="grid size-10 place-items-center rounded-lg bg-primary-soft text-primary-strong"><Tags size={18} /></span>
                 <div>
-                  <h2 id="category-modal-title" className="text-lg font-semibold text-foreground">{editing ? "Ubah kategori" : "Tambah kategori"}</h2>
-                  <p className="mt-1 text-sm text-muted">Pilih ikon dan warna agar mudah dikenali.</p>
+                  <h2 id="category-modal-title" className="text-lg font-semibold text-foreground">{editing ? t.editCategory : t.addCategory}</h2>
+                  <p className="mt-1 text-sm text-muted">{t.categoryModalSubtitle}</p>
                 </div>
               </div>
-              <button type="button" aria-label="Tutup" onClick={() => setModalOpen(false)} className="grid size-11 place-items-center rounded-lg text-muted hover:bg-surface-alt"><X size={18} /></button>
+              <button type="button" aria-label={t.close} onClick={() => setModalOpen(false)} className="grid size-11 place-items-center rounded-lg text-muted hover:bg-surface-alt"><X size={18} /></button>
             </div>
             <CategoryForm
               category={editing}

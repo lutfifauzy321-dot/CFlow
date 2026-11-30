@@ -9,6 +9,7 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Money } from "@/components/ui/Money";
 import type { CategorySpending } from "@/services/dashboard.service";
 
@@ -53,6 +54,7 @@ export function TopCategories({
   incomeTotal?: number;
   bulanLabel?: string;
 }) {
+  const { t } = useLanguage();
   const [selectedType, setSelectedType] = useState<"keluar" | "masuk">("keluar");
   const activeCategories = selectedType === "keluar" ? categories : incomeCategories;
   const activeTotalProp = selectedType === "keluar" ? total : incomeTotal;
@@ -75,12 +77,12 @@ export function TopCategories({
           </span>
           <div>
             <h2 className="text-base sm:text-lg font-bold text-foreground font-sans">
-              Kategori Teratas
+              {t.topCategories}
             </h2>
             <p className="text-xs text-muted">
               {selectedType === "keluar"
-                ? "Kategori dengan pengeluaran terbesar"
-                : "Kategori dengan pemasukan terbesar"}
+                ? t.topExpenseSubtitle
+                : t.topIncomeSubtitle}
               {bulanLabel ? ` (${bulanLabel})` : ""}
             </p>
           </div>
@@ -97,7 +99,7 @@ export function TopCategories({
                 : "text-muted hover:text-foreground"
             }`}
           >
-            Pengeluaran
+            {t.expense}
           </button>
           <button
             type="button"
@@ -108,7 +110,7 @@ export function TopCategories({
                 : "text-muted hover:text-foreground"
             }`}
           >
-            Pemasukan
+            {t.income}
           </button>
         </div>
       </div>

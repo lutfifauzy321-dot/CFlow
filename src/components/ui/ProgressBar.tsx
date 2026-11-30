@@ -15,7 +15,7 @@ export function ProgressBar({ value, max, color = "var(--primary)", label }: Pro
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      className="h-2 overflow-hidden rounded-full bg-surface-alt"
+      className="h-2.5 w-full flex-1 overflow-hidden rounded-full bg-surface-alt border border-border-soft"
     >
       <div
         className="h-full rounded-full transition-[width] duration-300"
